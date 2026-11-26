@@ -1,0 +1,214 @@
+/* ============================================================
+   magazine.css — 主页向下滚动内容区（杂志式章节）
+   01 封面 / 02 精选器物 / 03 工法 / 04 定制三格 / 05 工艺故事 / 06 认识垚垚
+   + 滚动入场动画 + 全站统一页脚
+   ============================================================ */
+
+/* ============ 主页向下滚动：杂志式内容区（移植自垚·陶首页） ============ */
+body.home-scroll { height: auto; overflow-y: auto; }
+body.home-scroll .stage { flex: none; height: 100svh; }
+
+.home-below { position: relative; z-index: 10; }
+.hb-ch {
+  padding: 72px 0 64px;
+  border-top: 1px solid rgba(163, 118, 61, 0.18);
+  background: #f8f2e7;
+}
+.hb-shell { max-width: 1020px; margin: 0 auto; padding: 0 28px; }
+
+.hb-num { font-size: 12px; color: #a08e76; letter-spacing: .12em; margin-right: 14px; }
+.hb-eyebrow { font-size: 11px; letter-spacing: .28em; color: #c0a97e; text-transform: uppercase; }
+.hb-ch h2 { font-size: clamp(26px, 3.6vw, 38px); color: #4a3520; margin: 14px 0 10px; letter-spacing: .02em; }
+.hb-head p, .hb-lead { font-size: 14.5px; line-height: 1.9; color: #7c6854; max-width: 56ch; margin: 0 0 8px; }
+.hb-head { margin-bottom: 30px; }
+.hb-center { text-align: center; }
+.hb-center p { margin-inline: auto; }
+.hb-more { display: inline-block; margin-top: 10px; font-size: 13.5px; color: #a9683a; text-decoration: none; border-bottom: 1px solid rgba(169, 104, 58, .4); padding-bottom: 2px; }
+.hb-more:hover { color: #c07c3f; }
+.hb-note { font-size: 12px; color: #a08e76; margin-top: 18px; }
+
+/* 02 精选商品 */
+.hb-issue-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+.hb-issue-grid .hb-item {
+  background: #fffdf8; border: 1.5px solid rgba(163,118,61,.28); border-radius: 14px;
+  overflow: hidden; text-decoration: none; display: block;
+  transition: transform .16s ease, box-shadow .16s ease;
+}
+.hb-issue-grid .hb-item:hover { transform: translateY(-3px); box-shadow: 0 10px 24px rgba(120,80,40,.16); }
+.hb-item img { width: 100%; aspect-ratio: 13/12; object-fit: cover; display: block; background: #f3e9d8; }
+.hb-item .row { display: flex; justify-content: space-between; align-items: baseline; padding: 10px 12px 2px; }
+.hb-item .name { font-size: 14px; font-weight: 600; color: #4a3520; }
+.hb-item .price { font-size: 15px; font-weight: 700; color: #c0392b; }
+.hb-item .meta { font-size: 12px; color: #8a7355; padding: 0 12px 12px; }
+@media (max-width: 760px) { .hb-issue-grid { grid-template-columns: 1fr; } }
+
+/* 跑马灯 */
+.hb-marquee { overflow: hidden; margin-top: 26px; border-block: 1px solid rgba(163,118,61,.25); padding: 10px 0; }
+.hb-marquee-track { display: inline-flex; gap: 46px; white-space: nowrap; font-size: 14px; letter-spacing: .2em; color: #b09a72; animation: hb-marq 26s linear infinite; }
+@keyframes hb-marq { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+@media (prefers-reduced-motion: reduce) { .hb-marquee-track { animation: none; } }
+
+/* 03 工序 */
+.hb-steps { list-style: none; margin: 22px 0 8px; padding: 0; display: grid; gap: 16px; }
+.hb-steps li { display: flex; gap: 16px; align-items: flex-start; }
+.hb-steps .no { font-size: 20px; color: #c0a97e; font-weight: 700; min-width: 40px; }
+.hb-steps h3 { margin: 0 0 3px; font-size: 15.5px; color: #4a3520; }
+.hb-steps p { margin: 0; font-size: 13.5px; line-height: 1.75; color: #7c6854; }
+
+/* 04 定制三格 */
+.hb-custom-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; margin: 8px 0 26px; }
+.hb-cell { background: #fffdf8; border: 1.5px solid rgba(163,118,61,.28); border-radius: 14px; padding: 34px 18px 22px; text-align: center; }
+.hb-cell-art {
+  width: 84px; height: 84px; margin: 0 auto 14px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 34px; color: #fff8ec;
+  background: linear-gradient(145deg, #e8b96a, #b06a28);
+}
+.hb-cell p { margin: 0; font-size: 14.5px; font-weight: 600; color: #4a3520; }
+.hb-cell-sub { font-size: 12px; color: #a08e76; }
+@media (max-width: 760px) { .hb-custom-grid { grid-template-columns: 1fr; } }
+
+/* 按钮 */
+.hb-acts { display: flex; gap: 14px; align-items: center; flex-wrap: wrap; }
+.hb-btn { text-decoration: none; border-radius: 12px; padding: 11px 22px; font-size: 14px; transition: all .15s; }
+.hb-btn.solid { background: linear-gradient(135deg, #e9a05e, #d98b4c); color: #fff8ec; font-weight: 600; }
+.hb-btn.solid:hover { filter: brightness(1.05); }
+.hb-btn.text { color: #a9683a; border: 1.5px solid rgba(169,104,58,.4); background: transparent; }
+.hb-btn.text:hover { background: rgba(169,104,58,.08); }
+
+/* 05 认识垚垚 */
+.hb-meet { display: flex; gap: 40px; align-items: center; }
+.hb-meet-face { flex: none; text-align: center; }
+.hb-ring {
+  width: 130px; height: 130px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 52px; color: #fff8ec;
+  background: linear-gradient(145deg, #e8b96a, #b06a28);
+  box-shadow: 0 12px 30px rgba(120, 80, 40, .25);
+  border: 4px solid #fffdf8;
+}
+.hb-micro { font-size: 11px; color: #a08e76; letter-spacing: .18em; margin-top: 12px; }
+.hb-small { font-size: 12.5px; color: #a08e76; line-height: 1.8; }
+@media (max-width: 760px) { .hb-meet { flex-direction: column; text-align: center; } .hb-acts { justify-content: center; } }
+
+.hb-foot { text-align: center; font-size: 12px; color: #a08e76; padding: 26px 0 34px; background: #f3ead9; }
+
+/* ============ 滚动入场动画（.rv，由 home.html 的 IntersectionObserver 激活） ============ */
+html.rv-enabled .rv {
+  opacity: 0;
+  transform: translateY(26px);
+  transition: opacity .7s ease, transform .7s cubic-bezier(.22, .7, .3, 1);
+  transition-delay: var(--rvd, 0s);
+}
+html.rv-enabled .rv.on { opacity: 1; transform: none; }
+@media (prefers-reduced-motion: reduce) {
+  html.rv-enabled .rv { opacity: 1; transform: none; transition: none; }
+}
+
+/* ============ 垚垚头像图（avatar.webp）圆裁：统一只露头部 ============ */
+.hb-ring img { width: 100%; height: 100%; object-fit: cover; border-radius: 50%; display: block; object-position: 50% 17%; }
+.who img { width: 100%; height: 100%; object-fit: cover; border-radius: 50%; display: block; object-position: 50% 17%; }
+
+/* ============ 05 章 · 工艺故事卡（纸面细框 + 回纹角饰 + 墨色衬线） ============ */
+.hb-story-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; max-width: 1100px; margin: 0 auto; }
+.hb-story {
+  position: relative;
+  display: block; text-decoration: none;
+  background: linear-gradient(176deg, #f6ebd0 0%, #ecd9b1 100%);
+  border: 1px solid rgba(58, 42, 26, 0.28);
+  border-radius: 6px;
+  padding: 26px 26px 20px;
+  overflow: hidden;
+  box-shadow: 0 14px 30px rgba(84, 48, 16, 0.14);
+  transition: transform .2s ease, box-shadow .2s ease, border-color .2s ease;
+}
+/* 右上角圆纹角饰 */
+.hb-story::before {
+  content: '';
+  position: absolute; top: 12px; right: 14px;
+  width: 34px; height: 34px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='96' viewBox='0 0 96 96'%3E%3Cg fill='none' stroke='%237a4a20' stroke-opacity='.5' stroke-width='1.2'%3E%3Ccircle cx='24' cy='26' r='11'/%3E%3Ccircle cx='72' cy='70' r='15'/%3E%3Ccircle cx='74' cy='22' r='4'/%3E%3C/g%3E%3Ccircle cx='22' cy='72' r='2.4' fill='%237a4a20' fill-opacity='.6'/%3E%3C/svg%3E") no-repeat center / contain;
+  opacity: .4;
+  pointer-events: none;
+}
+/* 悬停时左侧升起一条火红色带 */
+.hb-story::after {
+  content: '';
+  position: absolute; left: 0; top: 0; bottom: 0; width: 3px;
+  background: #a23518;
+  transform: scaleY(0); transform-origin: top;
+  transition: transform .25s ease;
+}
+.hb-story:hover {
+  transform: translateY(-6px);
+  border-color: rgba(58, 42, 26, 0.6);
+  box-shadow: 0 26px 48px rgba(84, 48, 16, 0.26);
+}
+.hb-story:hover::after { transform: scaleY(1); }
+.hb-story .ix {
+  font-family: 'Songti SC', 'STSong', 'SimSun', 'Noto Serif SC', serif;
+  font-size: 30px; font-weight: 700; color: #241b12; line-height: 1;
+}
+.hb-story h3 {
+  font-family: 'STZhongsong', '华文中宋', 'Songti SC', serif;
+  font-size: 21px; font-weight: 700; color: #241b12;
+  margin: 10px 0 3px; letter-spacing: .05em;
+}
+.hb-story .en { font-size: 10px; color: #8d7458; letter-spacing: .18em; }
+.hb-story p {
+  font-family: 'STKaiti', '华文楷体', 'KaiTi', 'Kaiti SC', serif;
+  font-size: 14px; line-height: 1.9; color: #6b543c;
+  margin: 12px 0 0; text-align: justify;
+  display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden;
+}
+.hb-story .ft {
+  display: flex; justify-content: space-between; align-items: center;
+  margin-top: 16px; padding-top: 12px;
+  border-top: 1px dashed rgba(58, 42, 26, 0.3);
+}
+.hb-story .ft i { font-style: normal; font-size: 11px; color: #8d7458; letter-spacing: .08em; }
+.hb-story .ft em { font-style: normal; font-size: 12px; color: #a23518; }
+.hb-story:hover .ft em { text-decoration: underline; }
+@media (max-width: 860px) { .hb-story-grid { grid-template-columns: 1fr; } }
+
+/* ============ 全站统一页脚（js/site-footer.js 自动注入） ============ */
+footer.sf {
+  margin-top: 46px;
+  border-top: 1px solid rgba(163, 118, 61, 0.28);
+  background: rgba(246, 238, 221, 0.9);
+  padding: 26px 22px 30px;
+}
+footer.sf .sf-in { max-width: 1080px; margin: 0 auto; text-align: center; }
+footer.sf .sf-brand {
+  font-size: 14px; color: #4a3520; letter-spacing: .1em; font-weight: 600;
+  display: flex; align-items: center; justify-content: center; gap: 8px;
+}
+footer.sf .sf-dot {
+  width: 8px; height: 8px; border-radius: 50%; background: #d98b4c;
+  display: inline-block; flex: 0 0 auto;
+}
+footer.sf .sf-nav {
+  margin-top: 12px; display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 20px;
+}
+footer.sf .sf-nav a {
+  font-size: 12.5px; color: #8a7355; text-decoration: none; transition: color .15s;
+}
+footer.sf .sf-nav a:hover { color: #a9683a; text-decoration: underline; }
+footer.sf .sf-fine { margin-top: 12px; font-size: 11.5px; color: #b3a184; letter-spacing: .04em; }
+
+/* ============ 认识垚垚：全身立绘 + 文字居中（第七轮微调归入本层） ============ */
+.hb-meet-full {
+  width: min(200px, 46vw);
+  display: block;
+  filter: drop-shadow(0 16px 28px rgba(84, 48, 16, 0.28));
+  margin: 0 auto;
+}
+.hb-meet-text { text-align: center; }
+.hb-meet-text .hb-acts { justify-content: center; }
+
+/* 认识垚垚全身像：复用 .doll__figure 结构（含眼睛叠层） */
+.hb-meet-fig {
+  height: auto;             /* 覆盖 stage.css 里 .doll__figure 的 96% 高 */
+  width: min(210px, 46vw);
+  margin: 0 auto;
+}

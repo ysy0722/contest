@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>商城 — 垚垚 · 泗水柘沟土陶</title>
+  <link rel="stylesheet" href="../css/style.css" />
+  <link rel="stylesheet" href="../css/pages.css" />
+  <style>
+    /* ---------- 商城页专属 ---------- */
+    .shop-lead {
+      max-width: 1100px;
+      margin: 0 auto 16px;
+      font-size: 13.5px;
+      line-height: 1.8;
+      color: rgba(124, 104, 84, 0.95);
+    }
+    .shop-lead b { color: #a9683a; }
+
+    .shop-filters { max-width: 1100px; margin: 0 auto 18px; }
+
+    .shop-grid {
+      max-width: 1480px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 22px;
+    }
+    /* 大屏更疏朗，小屏自动收窄（auto-fill 保证随屏幕变化重排） */
+    @media (min-width: 1700px) { .shop-grid { grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); } }
+    @media (max-width: 760px) { .shop-grid { grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 14px; } }
+  </style>
+</head>
+<body class="subpage">
+  <div class="backdrop" aria-hidden="true"></div>
+
+  <header class="topbar">
+    <a class="back-link" href="../home.html">← 返回</a>
+    <div class="brand">
+      <span class="brand-dot"></span>
+      <span class="brand-name">商城</span>
+      <span class="brand-sub">垚·陶 · 手作宠物陶器</span>
+    </div>
+    <div class="top-tools">
+      <a class="cart-link" href="cart.html">🧺 购物袋 <b class="cart-count">0</b></a>
+      <span class="hint">点商品看详情 · 问右下角的垚垚还能帮你挑</span>
+    </div>
+  </header>
+
+  <main class="page-main">
+    <p class="shop-lead">
+      五个类目 <b>35 件</b>手作宠物陶器——食盆、水碗、挂牌、摆件、纪念罐，六种工艺。
+      全部手工制作，<b>色差和尺寸差异是正常的</b>；现货 3 天内发出，刻字定做约 7 天，整器定做 20–30 天。
+    </p>
+    <div class="shop-filters chip-row" id="filters"></div>
+    <div class="shop-grid" id="grid"></div>
+  </main>
+
+  <!-- 右下角小垚垚：可拖拽 / 双击开对话框 / 右键菜单 -->
+  <script src="../js/data/products-data.js"></script>
+  <script src="../js/store.js"></script>
+  <script src="../js/ai.js"></script>
+  <script type="module">
+    import { mountWidget } from '../js/yaoyao-pet.js';
+    mountWidget();
+    YaoStore.refreshBadges();
+
+    /* ================= 商品渲染 ================= */
+    const { products, categories } = window.SHOP_DATA;
+    const grid = document.getElementById('grid');
+    const filtersEl = document.getElementById('filters');
+
+    const CATS = [{ name: '全部' }, ...categories.map((c) => ({ name: c.name }))];
+    let curCat = '全部';
+    CATS.forEach((c, i) => {
+      const b = document.createElement('button');
+      b.textContent = c.name;
+      if (i === 0) b.classList.add('on');
+      b.addEventListener('click', () => {
+        curCat = c.name;
+        filtersEl.querySelectorAll('button').forEach((x) => x.classList.remove('on'));
+        b.classList.add('on');
+        render();
+      });
+      filtersEl.appendChild(b);
+    });
+
+    function stockTag(p) {
+      if (p.stock <= 0) return '<span class="tag out">已售罄</span>';
+      if (p.customizable) return '<span class="tag custom">可定制</span>';
+      return '';
+    }
+
+    function render() {
+      const list = curCat === '全部' ? products : products.filter((p) => p.category === curCat);
+      grid.innerHTML = '';
+      list.forEach((p) => {
+        const card = document.createElement('a');
+        card.className = 'prod-card';
+        card.href = 'product.html?sku=' + encodeURIComponent(p.sku);
+        card.innerHTML = `
+          <img class="prod-img" loading="lazy" src="../assets/products/${p.sku}.webp"
+               alt="${p.name}" onerror="this.style.visibility='hidden'" />
+          <div class="prod-body">
+            <div class="prod-name">${p.name}</div>
+            <div class="prod-meta">${p.craft} · ${p.size}</div>
+            <div class="prod-row">
+              <span class="prod-price">¥${p.price}</span>
+              <span class="prod-tags">${stockTag(p)}</span>
+            </div>
+          </div>`;
+        grid.appendChild(card);
+      });
+    }
+
+    render();
+  </script>
+<script src="../js/site-footer.js"></script>
+</body>
+</html>

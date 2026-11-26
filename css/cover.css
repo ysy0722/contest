@@ -1,0 +1,149 @@
+/* ============================================================
+   cover.css — 首屏后封面页版式（结合 cover.html 移植）
+   大标题 + 产品图框 + 氛围色斑 + 纸张颗粒
+   ============================================================ */
+
+:root {
+  --cov-ink: #241b12;
+  --cov-ink-60: #4a3826;
+  --cov-ink-40: #6b543c;
+  --cov-accent: #a23518;
+  --cov-green: #3f5136;
+  --cov-bowl: #9e3b1c;
+  --cov-obj: #a66a12;
+  --cov-line: rgba(36, 27, 18, 0.12);
+  --cov-ease: cubic-bezier(.22, .61, .36, 1);
+}
+
+/* 纸张颗粒（全屏覆盖，不挡操作） */
+.cov-grain {
+  position: fixed; inset: 0; z-index: 5;
+  pointer-events: none; opacity: .13; mix-blend-mode: multiply;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/></filter><rect width='180' height='180' filter='url(%23n)'/></svg>");
+  background-size: 180px 180px;
+}
+
+.cover-sec {
+  position: relative;
+  min-height: calc(100svh - 76px);   /* 与首屏呼应，正好占一屏 */
+  display: flex; align-items: center;
+  padding-top: 46px; padding-bottom: 40px;
+  overflow: hidden;
+  border-top: 1px solid rgba(163, 118, 61, 0.18);
+}
+/* 氛围色斑（红陶 / 灰青 / 琥珀三团柔光） */
+.cover__field {
+  position: absolute; left: -12vw; top: 8vh;
+  width: 78vw; height: 78vw; max-width: 1100px; max-height: 1100px;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 26% 30%, rgba(179, 90, 53, .3) 0%, rgba(221, 178, 119, 0) 50%),
+    radial-gradient(circle at 64% 58%, rgba(63, 102, 89, .24) 0%, rgba(221, 178, 119, 0) 46%),
+    radial-gradient(circle at 46% 74%, rgba(192, 138, 62, .22) 0%, rgba(221, 178, 119, 0) 42%);
+  pointer-events: none; z-index: 0; filter: blur(4px);
+}
+.cover { position: relative; z-index: 1; width: 100%; display: flex; flex-direction: column; gap: 34px; }
+.cov-shell {
+  width: 100%; max-width: 1440px; margin-inline: auto;
+  padding-inline: clamp(20px, 5.5vw, 104px);
+}
+.cov-num {
+  font-size: 12px; font-weight: 600; letter-spacing: .22em;
+  font-variant-numeric: tabular-nums; color: var(--cov-accent);
+}
+.cov-num.c1 { color: var(--cov-bowl); }
+.cov-num.c2 { color: var(--cov-green); }
+.cov-num.c3 { color: var(--cov-obj); }
+.cov-eyebrow {
+  font-size: 12px; font-weight: 600; letter-spacing: .3em;
+  text-transform: uppercase; color: var(--cov-ink-40);
+}
+.cov-micro { font-size: 12px; color: var(--cov-ink-40); letter-spacing: .1em; }
+.cov-display {
+  font-family: "Playfair Display", "Bodoni MT", Didot, Georgia, "Times New Roman", "Songti SC", serif;
+  font-weight: 700; line-height: .82; letter-spacing: -.035em; color: var(--cov-ink);
+}
+.cov-title-cn {
+  font-family: 'STZhongsong', '华文中宋', 'Songti SC', 'STSong', 'SimSun', 'Noto Serif SC', serif;
+  font-size: clamp(34px, 4vw, 56px); font-weight: 700;
+  line-height: 1.24; letter-spacing: .02em; color: var(--cov-ink);
+}
+.cover__meta { display: flex; align-items: center; gap: 16px; }
+.cover__stage {
+  display: grid;
+  grid-template-columns: minmax(0, 1.02fr) minmax(0, .98fr);
+  align-items: center; gap: 0;
+}
+.cover__left { position: relative; z-index: 2; margin-right: -2vw; }
+.cover__title {
+  font-size: clamp(48px, 6.6vw, 108px);
+  animation: covFadeUp .9s var(--cov-ease) both;
+}
+.cover__title-2 { padding-left: .18em; }
+.cover__cn { margin-top: 30px; padding-left: .2em; animation: covFadeUp .9s var(--cov-ease) .26s both; }
+.cover__lead {
+  font-family: 'STKaiti', '华文楷体', 'KaiTi', 'Kaiti SC', serif;
+  margin-top: 14px; max-width: 34ch; color: var(--cov-ink-60);
+  line-height: 1.9; font-size: 17px;
+}
+.cover__acts { margin-top: 30px; display: flex; align-items: center; gap: 22px; flex-wrap: wrap; }
+.cover__right { position: relative; animation: covFadeIn 1.2s var(--cov-ease) .12s both; }
+.cover__series { margin-top: 6px; text-align: center; letter-spacing: .14em; }
+.cover__foot {
+  display: flex; align-items: center; justify-content: flex-end;
+  gap: 40px; padding-top: 14px; border-top: 1px solid var(--cov-line);
+}
+.cover__scroll { display: flex; align-items: center; gap: 10px; flex-shrink: 0; letter-spacing: .2em; }
+.cover__arrow {
+  display: block; width: 1px; height: 34px;
+  background: linear-gradient(to bottom, var(--cov-ink-40), transparent);
+}
+
+/* 封面按钮：墨线实边 + 文字链接 */
+.cov-btn {
+  display: inline-flex; align-items: center; gap: 12px;
+  font-size: 14px; letter-spacing: .08em; cursor: pointer;
+  padding: 12px 24px; white-space: nowrap; text-decoration: none;
+  background: none; border: 1px solid transparent; color: inherit;
+  transition: background-color .3s var(--cov-ease), color .3s var(--cov-ease), border-color .3s var(--cov-ease);
+  font-family: inherit;
+}
+.cov-btn--line { border: 1.5px solid var(--cov-ink); color: var(--cov-ink); background: rgba(36, 27, 18, .05); }
+.cov-btn--line:hover { background: var(--cov-ink); color: #e7c491; }
+.cov-btn--text { padding-inline: 0; border: 0; color: var(--cov-ink); }
+.cov-btn__label { border-bottom: 1px solid rgba(36, 27, 18, .22); padding-bottom: 2px; }
+.cov-btn--text:hover .cov-btn__label { border-color: var(--cov-ink); }
+.cov-btn__arrow { transition: transform .4s var(--cov-ease); }
+.cov-btn:hover .cov-btn__arrow { transform: translateX(4px); }
+
+@keyframes covFadeUp { from { opacity: 0; transform: translateY(22px); } to { opacity: 1; transform: none; } }
+@keyframes covFadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+/* ---------- 封面产品图框 ---------- */
+.cov-fig { margin: 0; width: 100%; }
+.cov-fig__box {
+  position: relative; width: 100%; aspect-ratio: 13 / 12;
+  overflow: hidden; background: #e7c491;
+  border: 1px solid rgba(36, 27, 18, 0.18);
+  box-shadow: 0 24px 50px rgba(84, 48, 16, 0.22);
+}
+.cov-fig__img {
+  width: 100%; height: 100%; object-fit: cover; display: block;
+  transition: transform .9s var(--cov-ease);
+}
+.cov-fig:hover .cov-fig__img { transform: scale(1.03); }
+.cov-fig__cap {
+  margin-top: 10px; font-size: 12px; letter-spacing: .06em;
+  color: var(--cov-ink-40); line-height: 1.6;
+}
+.cover__right { padding-top: 0; }
+
+@media (max-width: 1023px) {
+  .cover__stage { grid-template-columns: 1fr; gap: 30px; }
+  .cover__left { margin-right: 0; }
+  .cover__title { font-size: clamp(44px, 12vw, 84px); }
+  .cover__foot { flex-direction: column; align-items: flex-start; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cover__title, .cover__cn, .cover__right { animation: none !important; }
+}

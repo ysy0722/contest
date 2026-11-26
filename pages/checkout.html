@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>结算 — 垚垚 · 泗水柘沟土陶</title>
+  <link rel="stylesheet" href="../css/style.css" />
+  <link rel="stylesheet" href="../css/pages.css" />
+  <style>
+    .co-layout { max-width: 1100px; margin: 0 auto; display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 20px; align-items: start; }
+    @media (max-width: 800px) { .co-layout { grid-template-columns: 1fr; } }
+
+    .pays { display: flex; flex-wrap: wrap; gap: 10px; }
+    .pay {
+      display: inline-flex; align-items: center; gap: 8px;
+      border: 1.5px solid rgba(163, 118, 61, 0.4); border-radius: 12px;
+      padding: 9px 16px; font-size: 13px; color: #7c6854; cursor: pointer; background: #fffdf7;
+    }
+    .pay.on { border-color: #d98b4c; background: #fdf3dd; color: #a9683a; font-weight: 600; }
+    .pay input { accent-color: #d98b4c; }
+  </style>
+</head>
+<body class="subpage">
+  <div class="backdrop" aria-hidden="true"></div>
+
+  <header class="topbar">
+    <a class="back-link" href="cart.html">← 购物袋</a>
+    <div class="brand">
+      <span class="brand-dot"></span>
+      <span class="brand-name">结算</span>
+      <span class="brand-sub">垚·陶 · 手作宠物陶器</span>
+    </div>
+    <div class="top-tools">
+      <a class="cart-link" href="cart.html">🧺 购物袋 <b class="cart-count">0</b></a>
+    </div>
+  </header>
+
+  <main class="page-main">
+    <div class="page-head">
+      <p class="eyebrow">CHECKOUT</p>
+      <h1>结算</h1>
+      <p>第一版用的是模拟支付，不会真的扣款。填好地址、确认明细就可以提交。</p>
+    </div>
+
+    <div id="content"></div>
+  </main>
+
+  <script src="../js/data/products-data.js"></script>
+  <script src="../js/store.js"></script>
+  <script src="../js/ai.js"></script>
+  <script type="module">
+    import { mountWidget } from '../js/yaoyao-pet.js';
+    mountWidget();
+    YaoStore.refreshBadges();
+
+    const content = document.getElementById('content');
+
+    if (YaoStore.cart.isEmpty()) {
+      content.innerHTML = `
+        <div class="empty-box">
+          <p>购物袋是空的，先去挑一件吧。</p>
+          <a class="btn line" href="shop.html">去逛陶器</a>
+        </div>`;
+    } else {
+      const def = YaoStore.addr.def();
+      const saved = YaoStore.load('address', null);
+      const f = def || saved || { name: '', phone: '', city: '', detail: '', note: '' };
+      const methods = ['模拟支付', '微信（待接入）', '支付宝（待接入）'];
+      let payMethod = '模拟支付';
+
+      content.innerHTML = `
+        <div class="co-layout">
+          <div style="display:grid;gap:18px">
+            <div class="panel">
+              <h2><span class="num">01</span> 收货信息</h2>
+              <div class="fields">
+                <label class="field"><span>收货人</span><input id="fName" type="text" placeholder="姓名" value="${f.name || ''}" /></label>
+                <label class="field"><span>手机号</span><input id="fPhone" type="tel" placeholder="11 位手机号" value="${f.phone || ''}" /></label>
+                <label class="field"><span>省市</span><input id="fCity" type="text" placeholder="例如 山东省 济宁市" value="${f.city || ''}" /></label>
+                <label class="field"><span>详细地址</span><input id="fDetail" type="text" placeholder="街道、门牌号" value="${f.detail || ''}" /></label>
+                <label class="field full"><span>备注（可选）</span><input id="fNote" type="text" placeholder="例如：希望工作日送达" value="${f.note || ''}" /></label>
+              </div>
+            </div>
+            <div class="panel">
+              <h2><span class="num">02</span> 支付方式</h2>
+              <div class="pays" id="pays">
+                ${methods.map((m, i) => `
+                  <label class="pay ${i === 0 ? 'on' : ''}">
+                    <input type="radio" name="pay" value="${m}" ${i === 0 ? 'checked' : ''} />${m}
+                  </label>`).join('')}
+              </div>
+              <p class="hint-line" style="margin:10px 0 0">真实支付和物流需要后端接入，第一版先跑通流程。</p>
+            </div>
+            <div class="panel">
+              <h2><span class="num">03</span> 商品明细</h2>
+              <ul class="item-lines">
+                ${YaoStore.cart.all().map((it) => `
+                  <li>
+                    <span class="nm">${it.name}</span>
+                    <span class="sp">${it.spec || ''}</span>
+                    <span class="qt">× ${it.qty}</span>
+                    <span class="sm">${YaoStore.money(it.price * it.qty)}</span>
+                  </li>`).join('')}
+              </ul>
+            </div>
+          </div>
+
+          <div class="panel">
+            <h2><span class="num">04</span> 应付金额</h2>
+            <div class="sum-lines">
+              <div class="row"><span>商品合计</span><span>${YaoStore.money(YaoStore.cart.amount())}</span></div>
+              <div class="row"><span>运费</span><span>${YaoStore.cart.amount() >= 300 ? '包邮' : YaoStore.money(12)}</span></div>
+              <div class="row total"><span id="totalText">${YaoStore.money(YaoStore.cart.amount() + (YaoStore.cart.amount() >= 300 ? 0 : 12))}</span></div>
+            </div>
+            <button class="btn solid" id="submitBtn" style="width:100%;margin-top:18px">提交订单</button>
+            <p class="hint-line" style="margin:10px 0 0">提交后生成订单（待支付），到「个人中心 → 我的订单」里可以模拟支付、发货、确认收货。</p>
+          </div>
+        </div>`;
+
+      /* 支付方式选择 */
+      document.getElementById('pays').addEventListener('change', (e) => {
+        payMethod = e.target.value;
+        document.querySelectorAll('.pay').forEach((x) => x.classList.remove('on'));
+        e.target.closest('.pay').classList.add('on');
+      });
+
+      document.getElementById('submitBtn').addEventListener('click', () => {
+        const g = (id) => document.getElementById(id).value.trim();
+        const form = {
+          name: g('fName'), phone: g('fPhone'),
+          city: g('fCity'), detail: g('fDetail'), note: g('fNote')
+        };
+        if (!form.name || !form.phone || !form.city || !form.detail) {
+          alert('请把收货人、手机号、省市、详细地址填完整。');
+          return;
+        }
+        const amount = YaoStore.cart.amount() + (YaoStore.cart.amount() >= 300 ? 0 : 12);
+
+        YaoStore.save('address', form);                    // 记住本次地址
+        if (!YaoStore.addr.all().length) YaoStore.addr.add(Object.assign({ isDefault: true }, form));
+
+        const order = YaoStore.orders.create({
+          items: YaoStore.cart.all(),
+          amount: amount,
+          freight: amount - YaoStore.cart.amount(),
+          address: form,
+          payMethod: payMethod
+        });
+        YaoStore.cart.clear();
+        location.href = 'pay-result.html?order=' + encodeURIComponent(order.code);
+      });
+    }
+  </script>
+<script src="../js/site-footer.js"></script>
+</body>
+</html>

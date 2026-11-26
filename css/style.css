@@ -1,0 +1,20 @@
+/* ============================================================
+   垚垚 — 泗水柘沟土陶 · 智能交互空间
+   style.css 为入口文件，按层拆分引入（顺序即级联优先级，勿乱）：
+
+   1. base.css          设计变量 / 重置 / 顶栏 / 子页面骨架
+   2. stage.css         首屏舞台：轨道 / 垚垚立绘眼睛 / 环绕卡片
+   3. chat.css          对话面板（主页已隐藏，保留复用）
+   4. magazine.css      主页滚动内容区（杂志章节）+ 页脚
+   5. theme-apricot.css 杏陶水彩主题覆盖层（覆盖前四层，必须靠后）
+   6. cover.css         首屏后封面页版式
+
+   子页面（pages/*.html）只引本文件 + pages.css 即可。
+   ============================================================ */
+
+@import url("base.css");
+@import url("stage.css");
+@import url("chat.css");
+@import url("magazine.css");
+@import url("theme-apricot.css");
+@import url("cover.css");

@@ -1,0 +1,285 @@
+/* ============================================================
+ * css/pages.css — 商城系页面共享样式
+ * 商城 / 商品详情 / 购物袋 / 结算 / 支付结果 / 定制器 / 个人中心
+ * 配合 css/style.css 的 .topbar / .backdrop / .subpage 使用
+ * ============================================================ */
+
+body.subpage { overflow-y: auto; }
+.page-main {
+  position: absolute;
+  inset: 64px 0 0 0;
+  overflow-y: auto;
+  padding: 18px 28px 120px;
+  display: block;           /* 覆盖 style.css 里旧 .page-main 的 flex 居中 */
+}
+
+/* ---------- 页头右侧工具 ---------- */
+.top-tools { display: flex; align-items: center; gap: 14px; }
+.cart-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  color: #7c6854;
+  text-decoration: none;
+  border: 1.5px solid rgba(163, 118, 61, 0.4);
+  border-radius: 20px;
+  padding: 6px 14px;
+  background: #fffdf7;
+  transition: all .15s;
+}
+.cart-link:hover { background: #f5e6c8; color: #5c4632; }
+.cart-link b { color: #c0392b; }
+.topbar .hint a { color: #a9683a; }
+
+/* ---------- 通用按钮 ---------- */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  border-radius: 12px;
+  padding: 10px 22px;
+  font-size: 14px;
+  font-family: inherit;
+  cursor: pointer;
+  text-decoration: none;
+  border: 1.5px solid transparent;
+  transition: all .15s;
+  line-height: 1.4;
+}
+.btn.solid {
+  background: linear-gradient(135deg, #e9a05e, #d98b4c);
+  color: #fff8ec;
+  font-weight: 600;
+}
+.btn.solid:hover { filter: brightness(1.06); }
+.btn.line {
+  color: #a9683a;
+  border-color: rgba(169, 104, 58, 0.45);
+  background: transparent;
+}
+.btn.line:hover { background: rgba(169, 104, 58, 0.08); }
+.btn.sm { padding: 6px 14px; font-size: 12.5px; border-radius: 9px; }
+.btn:disabled { opacity: .45; cursor: not-allowed; filter: none; }
+.btn.danger { color: #a05248; border-color: rgba(160, 82, 72, 0.45); background: transparent; }
+.btn.danger:hover { background: rgba(160, 82, 72, 0.08); }
+
+/* ---------- 页面标题区 ---------- */
+.page-head { max-width: 1100px; margin: 0 auto 22px; }
+.page-head .eyebrow {
+  font-size: 11px;
+  letter-spacing: .28em;
+  color: #c0a97e;
+  text-transform: uppercase;
+}
+.page-head h1 { font-size: 26px; color: #4a3520; margin: 8px 0 8px; }
+.page-head p { font-size: 13.5px; line-height: 1.85; color: #7c6854; margin: 0; max-width: 62ch; }
+
+/* ---------- 卡片通用 ---------- */
+.panel {
+  max-width: 1100px;
+  margin: 0 auto 18px;
+  background: rgba(255, 252, 245, 0.94);
+  border: 1.5px solid rgba(163, 118, 61, 0.28);
+  border-radius: 16px;
+  padding: 20px 24px;
+}
+.panel h2 {
+  font-size: 15px;
+  color: #4a3520;
+  margin: 0 0 14px;
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+}
+.panel h2 .num { font-size: 12px; color: #c0a97e; letter-spacing: .1em; }
+
+.muted { color: #a08e76; font-size: 13px; }
+.empty-box {
+  max-width: 1100px;
+  margin: 40px auto;
+  text-align: center;
+  color: #a08e76;
+  font-size: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  align-items: center;
+}
+
+/* ---------- 标签 ---------- */
+.tag {
+  display: inline-block;
+  font-size: 11px;
+  padding: 2px 8px;
+  border-radius: 9px;
+  background: #f6ead8;
+  color: #8a6a35;
+}
+.tag.custom { background: #e8f2df; color: #4e7a34; }
+.tag.out { background: #f0e0dc; color: #a05248; }
+
+/* ---------- 商品卡 ---------- */
+.prod-card {
+  background: rgba(255, 252, 245, 0.94);
+  border: 1.5px solid rgba(163, 118, 61, 0.28);
+  border-radius: 14px;
+  overflow: hidden;
+  cursor: pointer;
+  transition: transform .16s ease, box-shadow .16s ease;
+  position: relative;
+  text-decoration: none;
+  display: block;
+  color: inherit;
+}
+.prod-card:hover { transform: translateY(-3px); box-shadow: 0 10px 24px rgba(120, 80, 40, 0.16); }
+.prod-img { width: 100%; aspect-ratio: 13 / 11; object-fit: cover; display: block; background: #f3e9d8; }
+.prod-body { padding: 12px 14px 14px; }
+.prod-name { font-size: 15.5px; font-weight: 600; color: #4a3520; }
+.prod-meta { font-size: 13px; color: #8a7355; margin-top: 4px; }
+.prod-row { display: flex; align-items: baseline; justify-content: space-between; margin-top: 8px; }
+.prod-price { font-size: 19px; font-weight: 700; color: #c0392b; }
+.prod-tags { display: flex; gap: 5px; }
+
+/* ---------- 表单 ---------- */
+.fields { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 14px; }
+.field { display: flex; flex-direction: column; gap: 5px; font-size: 12.5px; color: #8a7355; }
+.field.full { grid-column: 1 / -1; }
+.field input, .field textarea, .field select {
+  border: 1.5px solid rgba(163, 118, 61, 0.35);
+  border-radius: 9px;
+  padding: 9px 12px;
+  font-size: 14px;
+  font-family: inherit;
+  color: #4a3520;
+  background: #fffdf7;
+  outline: none;
+}
+.field input:focus { border-color: #d98b4c; }
+@media (max-width: 640px) { .fields { grid-template-columns: 1fr; } }
+
+/* ---------- 数量步进器 ---------- */
+.stepper {
+  display: inline-flex;
+  align-items: center;
+  border: 1.5px solid rgba(163, 118, 61, 0.4);
+  border-radius: 10px;
+  overflow: hidden;
+  background: #fffdf7;
+}
+.stepper button {
+  width: 34px;
+  height: 34px;
+  border: 0;
+  background: transparent;
+  font-size: 16px;
+  color: #7c6854;
+  cursor: pointer;
+  font-family: inherit;
+}
+.stepper button:hover { background: #f5e6c8; }
+.stepper button:disabled { opacity: .35; cursor: not-allowed; }
+.stepper .q { min-width: 40px; text-align: center; font-size: 14px; color: #4a3520; font-weight: 600; }
+
+/* ---------- 订单状态 ---------- */
+.status-chip {
+  display: inline-block;
+  font-size: 12px;
+  padding: 3px 12px;
+  border-radius: 12px;
+  background: #f6ead8;
+  color: #8a6a35;
+  white-space: nowrap;
+}
+.status-chip.s-待支付 { background: #fdf0d9; color: #b07b2a; }
+.status-chip.s-已支付 { background: #e8f2df; color: #4e7a34; }
+.status-chip.s-已发货 { background: #e2ecf3; color: #3c6a8a; }
+.status-chip.s-已完成 { background: #eef0e4; color: #6a7a3a; }
+.status-chip.s-已取消 { background: #f0e0dc; color: #a05248; }
+
+/* 订单进度条 */
+.progress { display: flex; gap: 0; margin: 14px 0 6px; }
+.progress .step {
+  flex: 1;
+  text-align: center;
+  font-size: 12px;
+  color: #b8a88e;
+  position: relative;
+  padding-top: 16px;
+}
+.progress .step::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: #e4d6bd;
+}
+.progress .step::after {
+  content: '';
+  position: absolute;
+  top: 5px;
+  left: 50%;
+  width: 100%;
+  height: 2px;
+  background: #e4d6bd;
+  z-index: -1;
+}
+.progress .step:first-child::after { display: none; }
+.progress .step.is-done::before { background: #7a9a5a; }
+.progress .step.is-done { color: #5c4632; }
+.progress .step.is-now::before { background: #d98b4c; box-shadow: 0 0 0 4px rgba(217, 139, 76, 0.25); }
+.progress .step.is-now { color: #a9683a; font-weight: 600; }
+
+/* ---------- 选项 chips ---------- */
+.chip-row { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip-row button {
+  border: 1.5px solid rgba(163, 118, 61, 0.4);
+  background: #fffdf7;
+  color: #7c6854;
+  padding: 7px 16px;
+  border-radius: 20px;
+  font-size: 13px;
+  cursor: pointer;
+  transition: all .15s;
+  font-family: inherit;
+}
+.chip-row button:hover { background: #f5e6c8; }
+.chip-row button.on {
+  background: linear-gradient(135deg, #e9a05e, #d98b4c);
+  color: #fff8ec;
+  border-color: transparent;
+}
+
+/* ---------- 商品明细行 ---------- */
+.item-lines { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.item-lines li {
+  display: flex;
+  gap: 12px;
+  font-size: 13px;
+  color: #5c4632;
+  align-items: baseline;
+}
+.item-lines .nm { font-weight: 600; color: #4a3520; flex: 1; min-width: 0; }
+.item-lines .sp { color: #a08e76; font-size: 12px; }
+.item-lines .qt { color: #8a7355; }
+.item-lines .sm { font-weight: 700; color: #c0392b; white-space: nowrap; }
+
+/* ---------- 金额汇总 ---------- */
+.sum-lines { display: grid; gap: 7px; font-size: 13.5px; color: #5c4632; }
+.sum-lines .row { display: flex; justify-content: space-between; }
+.sum-lines .total {
+  font-size: 17px;
+  font-weight: 700;
+  color: #c0392b;
+  border-top: 1px dashed rgba(163, 118, 61, 0.35);
+  padding-top: 10px;
+  margin-top: 4px;
+}
+
+/* ---------- 弱提示 ---------- */
+.hint-line { font-size: 12px; color: #a08e76; line-height: 1.8; }

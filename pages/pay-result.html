@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>支付结果 — 垚垚 · 泗水柘沟土陶</title>
+  <link rel="stylesheet" href="../css/style.css" />
+  <link rel="stylesheet" href="../css/pages.css" />
+  <style>
+    .result-box {
+      max-width: 560px;
+      margin: 60px auto;
+      text-align: center;
+      background: rgba(255, 252, 245, 0.96);
+      border: 1.5px solid rgba(163, 118, 61, 0.28);
+      border-radius: 20px;
+      padding: 46px 34px 38px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+    }
+    .result-icon {
+      width: 74px; height: 74px; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 36px; color: #fff8ec;
+      background: linear-gradient(145deg, #7a9a5a, #5c7a3a);
+    }
+    .result-box h1 { font-size: 22px; color: #4a3520; margin: 6px 0 0; }
+    .order-code {
+      font-size: 14px; color: #a9683a; background: #fdf3dd;
+      border-radius: 10px; padding: 8px 18px; letter-spacing: .04em; font-weight: 600;
+    }
+    .result-box p { font-size: 13px; color: #8a7355; line-height: 1.8; margin: 0; }
+    .acts { display: flex; gap: 12px; margin-top: 16px; flex-wrap: wrap; justify-content: center; }
+  </style>
+</head>
+<body class="subpage">
+  <div class="backdrop" aria-hidden="true"></div>
+
+  <header class="topbar">
+    <a class="back-link" href="shop.html">← 商城</a>
+    <div class="brand">
+      <span class="brand-dot"></span>
+      <span class="brand-name">支付结果</span>
+      <span class="brand-sub">垚·陶 · 手作宠物陶器</span>
+    </div>
+  </header>
+
+  <main class="page-main">
+    <div class="result-box" id="box"></div>
+  </main>
+
+  <script src="../js/store.js"></script>
+  <script src="../js/ai.js"></script>
+  <script type="module">
+    import { mountWidget } from '../js/yaoyao-pet.js';
+    mountWidget();
+
+    const code = new URLSearchParams(location.search).get('order') || '';
+    const order = code ? YaoStore.orders.find(code) : null;
+    const box = document.getElementById('box');
+
+    if (order) {
+      box.innerHTML = `
+        <div class="result-icon">✓</div>
+        <h1>下单成功！</h1>
+        <div class="order-code">订单号 ${order.code}</div>
+        <p>订单状态「待支付」。到「个人中心 → 我的订单」里可以模拟支付、查看进度、确认收货。<br/>
+        收货信息：${order.address.name} · ${order.address.city} ${order.address.detail}</p>
+        <div class="acts">
+          <a class="btn solid" href="account.html#order/${encodeURIComponent(order.code)}">去我的订单</a>
+          <a class="btn line" href="shop.html">继续逛陶器</a>
+        </div>`;
+    } else {
+      box.innerHTML = `
+        <div class="result-icon" style="background:linear-gradient(145deg,#c9a06a,#a07a3a)">?</div>
+        <h1>没有找到这个订单</h1>
+        <p>订单只存在这台设备的浏览器里，换设备或清了缓存就找不到了。</p>
+        <div class="acts">
+          <a class="btn line" href="shop.html">← 回到商城</a>
+        </div>`;
+    }
+  </script>
+<script src="../js/site-footer.js"></script>
+</body>
+</html>

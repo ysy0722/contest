@@ -1,0 +1,285 @@
+/* ============================================================
+   stage.css — 首屏舞台层
+   3D 轨道舞台 / 轨道地面 / 垚垚立绘（会动的眼睛）/ 环绕卡片
+   ============================================================ */
+
+/* ---------------- 舞台 ---------------- */
+.stage {
+  position: relative;
+  z-index: 10;
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: hidden;
+  cursor: grab;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: pan-y;
+}
+.stage.grabbing { cursor: grabbing; }
+
+/* 轨道地面（装饰性椭圆） */
+.orbit-path {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  border-radius: 50%;
+  border: 1px solid rgba(178, 130, 86, 0.22);
+  background: radial-gradient(ellipse at center, rgba(226, 176, 124, 0.12), rgba(226, 176, 124, 0) 68%);
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+
+/* 中央小人：登录页同款立绘（静态，眼睛跟随鼠标 + 眨眼，样式与 login.css 同源） */
+.avatar {
+  position: absolute;
+  left: 50%;
+  top: 30%;
+  width: min(50vw, 660px);
+  height: min(66vh, 800px);
+  transform: translate(-50%, -50%);
+  z-index: 500;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.avatar-inner {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  display: grid;
+  place-items: center;
+}
+
+/* ---- 立绘图层（与 login.css 保持一致的定位参数） ---- */
+.doll {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  display: grid;
+  place-items: end center;
+  padding-bottom: 2.6%;   /* 往上站一点：脚落在转台顶面而不是贴到台底 */
+  pointer-events: none;
+}
+
+/* 立绘容器：宽高比锁定为原图比例，眼睛贴图按百分比定位 */
+.doll__figure {
+  position: relative;
+  height: 96%;
+  aspect-ratio: 864 / 1920;
+}
+
+.doll__img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  filter: drop-shadow(0 22px 30px rgba(120, 62, 20, 0.28));
+  user-select: none;
+  pointer-events: none;
+  z-index: 1;
+}
+
+/* 陶瓷转台：垫在立绘脚下（主页用，登录页无）——整体再往下沉一点 */
+.doll__pedestal {
+  position: absolute;
+  left: 50%;
+  bottom: -5.5%;
+  width: 118%;
+  transform: translateX(-50%);
+  pointer-events: none;
+  user-select: none;
+  z-index: 0;
+}
+
+/* ---- 会动的眼睛：圆片是立绘原图抠出的真实虹膜 ----
+   实测虹膜中心（原图 864×1920）：L (326,743) / R (545,754)，
+   圆片直径 96px，带 9px 羽化边，底下垫的是修补过的底图 */
+.doll__eye {
+  position: absolute;
+  width: 11.2%; /* 96 / 864 */
+  aspect-ratio: 1;
+  border-radius: 50%;
+  overflow: hidden;
+  transform: translate(-50%, -50%);
+  will-change: transform;
+  z-index: 2;   /* 必须盖过底图（z-index:1），否则瞳孔被立绘挡住 */
+}
+
+.doll__eye--l { left: 37.7%; top: 38.7%; }
+.doll__eye--r { left: 63.1%; top: 39.3%; }
+
+.doll__iris {
+  display: block;
+  width: 100%;
+  height: 100%;
+  user-select: none;
+  pointer-events: none;
+}
+
+/* 眼皮：肤色圆片，眨眼时从上盖下来 */
+.doll__lid {
+  position: absolute;
+  left: -6%;
+  right: -6%;
+  top: -6%;
+  height: 112%;
+  border-radius: 50%;
+  background: #ffe0c7;
+  transform: translateY(-112%);
+}
+
+.doll__eye.is-blinking .doll__lid {
+  animation: doll-lid 0.26s ease;
+}
+
+@keyframes doll-lid {
+  0%   { transform: translateY(-112%); }
+  45%  { transform: translateY(-4%); }
+  100% { transform: translateY(-112%); }
+}
+
+/* 3D 画布：立体模型主体（备用，当前版本未启用） */
+.avatar-3d {
+  position: absolute;
+  inset: 0;
+}
+.avatar-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+  cursor: grab;
+}
+.avatar-canvas.grabbing { cursor: grabbing; }
+
+.avatar-loading {
+  position: absolute;
+  left: 50%;
+  bottom: 14%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 14px;
+  border-radius: 999px;
+  background: rgba(255, 253, 250, 0.9);
+  border: 1px solid rgba(185, 98, 47, 0.18);
+  font-size: 12px;
+  color: #8a6b4d;
+  white-space: nowrap;
+  box-shadow: 0 8px 20px rgba(126, 88, 48, 0.1);
+}
+.avatar-spinner {
+  width: 12px; height: 12px;
+  border-radius: 50%;
+  border: 2px solid rgba(185, 98, 47, 0.25);
+  border-top-color: #b9622f;
+  animation: spin 0.8s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+.avatar-tip {
+  position: absolute;
+  left: 50%;
+  bottom: 6%;
+  transform: translateX(-50%);
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: rgba(51, 42, 34, 0.82);
+  color: #fff8ef;
+  font-size: 12px;
+  white-space: nowrap;
+  pointer-events: none;
+  animation: tipIn 0.4s ease both;
+}
+@keyframes tipIn {
+  from { opacity: 0; transform: translateX(-50%) translateY(6px); }
+  to { opacity: 1; transform: translateX(-50%) translateY(0); }
+}
+
+/* ---------------- 环绕卡片 ---------------- */
+.orbit {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.card {
+  position: absolute;
+  left: 0;
+  top: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 10px;
+  padding: 26px 30px;
+  border-radius: 24px;
+  border: 1px solid rgba(160, 118, 76, 0.14);
+  background: #ffffff;
+  box-shadow:
+    0 22px 46px rgba(126, 88, 48, 0.12),
+    inset 0 1px 0 rgba(255, 255, 255, 0.9);
+  color: var(--text);
+  text-align: left;
+  font: inherit;
+  cursor: pointer;
+  pointer-events: auto;
+  will-change: transform, opacity;
+  transform: translate(-50%, -50%);
+  transition: border-color 0.25s ease, box-shadow 0.25s ease;
+  -webkit-tap-highlight-color: transparent;
+  outline: none;
+  overflow: hidden;
+}
+.card::before {
+  content: "";
+  position: absolute;
+  top: 0; left: 0;
+  width: 100%; height: 5px;
+  background: linear-gradient(90deg, #d98b4c, #b9622f);
+  opacity: 0.9;
+}
+.card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 24px;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+  box-shadow: inset 0 0 0 1.5px rgba(185, 98, 47, 0.4);
+}
+.card:hover,
+.card:focus-visible {
+  border-color: rgba(185, 98, 47, 0.35);
+  box-shadow:
+    0 24px 50px rgba(160, 96, 45, 0.2),
+    0 0 0 3px rgba(217, 139, 76, 0.12);
+}
+.card:hover::after,
+.card:focus-visible::after { opacity: 1; }
+
+.card-title {
+  font-size: 25px;
+  font-weight: 800;
+  letter-spacing: 0.03em;
+  color: #31281f;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.card-desc {
+  font-size: 14.5px;
+  line-height: 1.55;
+  color: #93826f;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+/* 小屏紧凑卡片 */
+.card.compact { padding: 15px 17px; border-radius: 18px; gap: 6px; }
+.card.compact::before { height: 4px; }
+.card.compact .card-title { font-size: 17px; }
+.card.compact .card-desc { font-size: 12px; -webkit-line-clamp: 1; }

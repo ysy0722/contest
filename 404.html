@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>404 · 这页还没烧出来 — 垚垚</title>
+  <link rel="stylesheet" href="css/style.css" />
+  <style>
+    body.subpage { overflow: auto; }
+    .nf-main { min-height: 78vh; display: flex; align-items: center; justify-content: center; padding: 40px 20px; }
+    .nf-box { text-align: center; max-width: 460px; }
+    .nf-ring {
+      width: 96px; height: 96px; border-radius: 50%; overflow: hidden; margin: 0 auto 6px;
+      border: 3px solid rgba(217, 139, 76, .5); background: #fff8ec;
+      box-shadow: 0 8px 22px rgba(217, 139, 76, .3);
+      animation: nf-float 3.2s ease-in-out infinite;
+    }
+    .nf-ring img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 17%; display: block; }
+    @keyframes nf-float { 50% { transform: translateY(-7px); } }
+    @media (prefers-reduced-motion: reduce) { .nf-ring { animation: none; } }
+    .nf-code { font-size: 58px; font-weight: 700; color: #d98b4c; letter-spacing: .08em; margin: 18px 0 4px; }
+    .nf-code small { font-size: 13px; font-weight: 400; color: #a08e76; display: block; letter-spacing: .2em; margin-top: 2px; }
+    .nf-lead { font-size: 15px; color: #5c4632; line-height: 2; margin: 16px 0 6px; }
+    .nf-small { font-size: 12.5px; color: #a08e76; line-height: 1.9; margin-bottom: 26px; }
+    .nf-acts { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+    .nf-btn {
+      display: inline-block; padding: 11px 24px; border-radius: 12px;
+      font-size: 14px; font-weight: 600; text-decoration: none; transition: filter .15s;
+    }
+    .nf-btn.solid { background: #d98b4c; color: #fff8ec; }
+    .nf-btn.line { border: 1.5px solid rgba(217, 139, 76, .5); color: #a9683a; background: rgba(255, 252, 245, .9); }
+    .nf-btn:hover { filter: brightness(1.05); }
+  </style>
+</head>
+<body class="subpage">
+  <div class="backdrop" aria-hidden="true"></div>
+
+  <header class="topbar">
+    <a class="back-link" href="home.html">← 返回</a>
+    <div class="brand">
+      <span class="brand-dot"></span>
+      <span class="brand-name">404</span>
+      <span class="brand-sub">垚·陶 · 泗水柘沟土陶</span>
+    </div>
+    <div class="hint"></div>
+  </header>
+
+  <main class="nf-main">
+    <div class="nf-box">
+      <div class="nf-ring"><img src="assets/pet/avatar.webp" alt="垚垚" draggable="false"></div>
+      <div class="nf-code">404<small>PAGE NOT FIRED</small></div>
+      <p class="nf-lead">你要找的这一页，还没从窑里烧出来。</p>
+      <p class="nf-small">可能链接输错了，也可能它还在醒泥、还在等一炉柴火。<br>垚垚建议你从下面两条路回去——</p>
+      <div class="nf-acts">
+        <a class="nf-btn solid" href="home.html">回首页</a>
+        <a class="nf-btn line" href="pages/shop.html">先去逛逛陶器</a>
+      </div>
+    </div>
+  </main>
+
+  <script src="js/site-footer.js"></script>
+</body>
+</html>

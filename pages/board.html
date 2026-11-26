@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>板块 — 垚垚 · 泗水柘沟土陶</title>
+  <link rel="stylesheet" href="../css/style.css" />
+</head>
+<body class="subpage">
+  <div class="backdrop" aria-hidden="true"></div>
+
+  <header class="topbar">
+    <a class="back-link" href="../home.html">← 返回</a>
+    <div class="brand">
+      <span class="brand-dot"></span>
+      <span class="brand-name" id="boardName">板块</span>
+      <span class="brand-sub">垚垚 · 泗水柘沟土陶</span>
+    </div>
+    <div class="hint"></div>
+  </header>
+
+  <main class="page-main">
+    <div class="page-placeholder">
+      <div class="ph-icon" id="boardIcon">🧱</div>
+      <span id="boardText">内容建设中</span>
+    </div>
+  </main>
+
+  <!-- 五个板块共用一个占位页：?k=buy / customize / database / agent / favorites -->
+  <script>
+    const BOARDS = {
+      buy:       { name: '购买',   icon: '🛍️' },
+      customize: { name: '定制',   icon: '🎨' },
+      database:  { name: '数据库', icon: '🗄️' },
+      agent:     { name: '智能体', icon: '🤖' },
+      favorites: { name: '收藏',   icon: '⭐' }
+    };
+
+    const key = new URLSearchParams(location.search).get('k') || '';
+    const board = BOARDS[key];
+
+    if (board) {
+      document.title = board.name + ' — 垚垚 · 泗水柘沟土陶';
+      document.getElementById('boardName').textContent = board.name;
+      document.getElementById('boardIcon').textContent = board.icon;
+    } else {
+      // 参数丢了也不报错，退回通用占位
+      document.getElementById('boardText').textContent = '没有这个板块，回首页点一张卡片试试';
+    }
+  </script>
+
+  <!-- 右下角小垚垚：可拖拽 / 双击跳 / 右键菜单 / 小窗提问 -->
+  <script src="../js/ai.js"></script>
+  <script type="module">
+    import { mountWidget } from '../js/yaoyao-pet.js';
+    mountWidget();
+  </script>
+</body>
+</html>

@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>购物袋 — 垚垚 · 泗水柘沟土陶</title>
+  <link rel="stylesheet" href="../css/style.css" />
+  <link rel="stylesheet" href="../css/pages.css" />
+  <style>
+    .cart-layout { max-width: 1100px; margin: 0 auto; display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 20px; }
+    @media (max-width: 800px) { .cart-layout { grid-template-columns: 1fr; } }
+
+    .cart-item { display: flex; gap: 14px; padding: 14px 0; border-bottom: 1px dashed rgba(163, 118, 61, 0.25); }
+    .cart-item:last-child { border-bottom: 0; }
+    .cart-item img {
+      width: 86px; height: 80px; object-fit: cover; border-radius: 10px;
+      background: #f3e9d8; flex: none; border: 1px solid rgba(163, 118, 61, 0.25);
+    }
+    .cart-item .ph { width: 86px; height: 80px; flex: none; border-radius: 10px; background: #f3e9d8;
+      display: flex; align-items: center; justify-content: center; font-size: 26px; color: #c9b48e; }
+    .cart-item .info { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 5px; }
+    .cart-item .nm { font-size: 14px; font-weight: 600; color: #4a3520; }
+    .cart-item .nm a { color: inherit; text-decoration: none; }
+    .cart-item .nm a:hover { color: #a9683a; }
+    .cart-item .sp { font-size: 12px; color: #a08e76; }
+    .cart-item .ops { display: flex; align-items: center; gap: 14px; margin-top: 4px; }
+    .cart-item .ops .stepper button { width: 28px; height: 28px; font-size: 14px; }
+    .cart-item .ops .stepper .q { min-width: 32px; font-size: 13px; }
+    .cart-item .del { border: 0; background: none; color: #a05248; font-size: 12.5px; cursor: pointer; font-family: inherit; padding: 0; }
+    .cart-item .sum { font-size: 15px; font-weight: 700; color: #c0392b; white-space: nowrap; align-self: center; }
+  </style>
+</head>
+<body class="subpage">
+  <div class="backdrop" aria-hidden="true"></div>
+
+  <header class="topbar">
+    <a class="back-link" href="shop.html">← 商城</a>
+    <div class="brand">
+      <span class="brand-dot"></span>
+      <span class="brand-name">购物袋</span>
+      <span class="brand-sub">垚·陶 · 手作宠物陶器</span>
+    </div>
+    <div class="top-tools">
+      <a class="cart-link" href="shop.html">逛陶器</a>
+    </div>
+  </header>
+
+  <main class="page-main">
+    <div class="page-head">
+      <p class="eyebrow">CART</p>
+      <h1>购物袋</h1>
+      <p>同商品同规格会自动合并数量。满 ¥300 包邮，不满收运费 ¥12（模拟商城规则）。</p>
+    </div>
+
+    <div class="cart-layout" id="layout"></div>
+  </main>
+
+  <script src="../js/data/products-data.js"></script>
+  <script src="../js/store.js"></script>
+  <script src="../js/ai.js"></script>
+  <script type="module">
+    import { mountWidget } from '../js/yaoyao-pet.js';
+    mountWidget();
+
+    const layout = document.getElementById('layout');
+
+    function freight() { return YaoStore.cart.amount() >= 300 ? 0 : 12; }
+
+    function render() {
+      const items = YaoStore.cart.all();
+      if (!items.length) {
+        layout.innerHTML = `
+          <div class="empty-box" style="grid-column:1/-1">
+            <p>购物袋是空的。</p>
+            <a class="btn solid" href="shop.html">去逛陶器</a>
+          </div>`;
+        return;
+      }
+
+      const lines = items.map((it) => `
+        <div class="cart-item">
+          ${it.image
+            ? `<img src="${it.image}" alt="${it.name}" onerror="this.outerHTML='<div class=\\'ph\\'>陶</div>'" />`
+            : '<div class="ph">陶</div>'}
+          <div class="info">
+            <div class="nm"><a href="product.html?sku=${encodeURIComponent(it.sku)}">${it.name}</a></div>
+            <div class="sp">${it.spec || ''}${it.custom ? ' · 定做方案 ' + it.custom.id : ''}</div>
+            <div class="ops">
+              <div class="stepper">
+                <button data-a="minus" data-k="${it.key}" ${it.qty <= 1 ? 'disabled' : ''}>−</button>
+                <span class="q">${it.qty}</span>
+                <button data-a="plus" data-k="${it.key}">+</button>
+              </div>
+              <button class="del" data-a="del" data-k="${it.key}">删除</button>
+            </div>
+          </div>
+          <div class="sum">${YaoStore.money(it.price * it.qty)}</div>
+        </div>`).join('');
+
+      const amount = YaoStore.cart.amount();
+      const fr = freight();
+      layout.innerHTML = `
+        <div class="panel">
+          <h2><span class="num">01</span> 袋内商品（${YaoStore.cart.count()} 件）</h2>
+          ${lines}
+        </div>
+        <div>
+          <div class="panel">
+            <h2><span class="num">02</span> 金额</h2>
+            <div class="sum-lines">
+              <div class="row"><span>商品合计</span><span>${YaoStore.money(amount)}</span></div>
+              <div class="row"><span>运费</span><span>${fr === 0 ? '包邮' : YaoStore.money(fr)}</span></div>
+              <div class="row total"><span>应付</span><span>${YaoStore.money(amount + fr)}</span></div>
+            </div>
+            <div style="margin-top:16px;display:flex;flex-direction:column;gap:10px">
+              <a class="btn solid" href="checkout.html" style="width:100%">去结算</a>
+              <button class="btn danger sm" id="clearBtn" style="align-self:center">清空购物袋</button>
+            </div>
+          </div>
+          <p class="hint-line" style="max-width:1100px;margin:10px auto 0">第一版为模拟商城：结算不会真的扣款，订单存在本机浏览器里，可在「个人中心 → 我的订单」查看。</p>
+        </div>`;
+
+      layout.querySelectorAll('button[data-a]').forEach((b) => {
+        b.addEventListener('click', () => {
+          const k = b.dataset.k;
+          const it = YaoStore.cart.all().find((x) => x.key === k);
+          if (!it) return;
+          if (b.dataset.a === 'minus') YaoStore.cart.setQty(k, it.qty - 1);
+          else if (b.dataset.a === 'plus') YaoStore.cart.setQty(k, it.qty + 1);
+          else if (b.dataset.a === 'del') YaoStore.cart.remove(k);
+          render();
+        });
+      });
+      document.getElementById('clearBtn').addEventListener('click', () => {
+        if (confirm('确定清空购物袋吗？')) { YaoStore.cart.clear(); render(); }
+      });
+    }
+
+    render();
+  </script>
+<script src="../js/site-footer.js"></script>
+</body>
+</html>

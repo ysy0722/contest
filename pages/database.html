@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>泗水柘沟陶器纹样数据库</title>
+<link rel="stylesheet" href="../css/db.css">
+</head>
+<body>
+
+<header class="hero">
+  <h1>泗水柘沟陶器纹样数据库</h1>
+  <p>DESIGN ELEMENT DATABASE OF ZHEGOU POTTERY PATTERNS</p>
+</header>
+
+<main>
+  <!-- ============ 纹样库 ============ -->
+  <section class="view on" id="v-lib">
+    <div class="stats" id="stats"></div>
+
+    <div class="toolbar">
+      <input type="text" id="q" placeholder="搜索纹样名、别名、说明、设计元素…">
+      <select id="f-group"><option value="">全部分组</option></select>
+      <select id="f-cat"><option value="">全部类别</option></select>
+      <select id="f-era"><option value="">全部时期</option></select>
+      <select id="sort">
+        <option value="default">默认排序</option>
+        <option value="name">按名称</option>
+        <option value="cat">按类别</option>
+        <option value="id">按编号</option>
+      </select>
+      <div class="tb-actions">
+        <button class="btn primary" id="btn-new">＋ 新增</button>
+        <button class="btn" id="btn-import">导入</button>
+        <button class="btn" id="btn-json">JSON</button>
+        <button class="btn" id="btn-csv">CSV</button>
+        <button class="btn" id="btn-sql">SQL</button>
+      </div>
+      <input type="file" id="file" accept=".json" hidden>
+    </div>
+
+    <div class="grid" id="grid"></div>
+    <div class="empty" id="empty" hidden>未找到匹配的纹样，请调整关键词或筛选条件。</div>
+  </section>
+</main>
+
+<footer>泗水柘沟陶器纹样数据库 · 示意数据不作为研究依据</footer>
+
+<!-- ============ 详情 / 编辑 ============ -->
+<div class="modal" id="modal">
+  <div class="sheet">
+
+    <div class="sheet-head">
+      <div class="title-wrap">
+        <h2 id="m-title">—</h2>
+        <p id="m-sub"></p>
+      </div>
+      <div class="head-actions">
+        <span class="status" id="m-status">候选</span>
+        <button class="btn ghost" id="btn-close">关闭</button>
+      </div>
+    </div>
+
+    <!-- 查看 -->
+    <div class="sheet-body" id="view-pane">
+      <div class="col-left">
+        <div class="big"><img id="m-img" alt=""></div>
+        <div class="tools">
+          <button class="btn" id="btn-edit">编辑著录</button>
+          <button class="btn" id="btn-download">下载图片</button>
+        </div>
+      </div>
+      <div class="col-right">
+        <div class="meta" id="m-meta"></div>
+        <div class="elements" id="m-elements"></div>
+        <p class="dl" id="m-src"></p>
+      </div>
+    </div>
+
+    <!-- 编辑 -->
+    <div class="sheet-body edit" id="edit-pane" hidden>
+      <div class="col-left">
+        <div class="big"><img id="e-img" alt=""></div>
+        <div class="tools">
+          <button class="btn" id="btn-upload">上传新图</button>
+          <button class="btn" id="btn-reset-img">恢复默认图</button>
+          <input type="file" id="file-img" accept="image/*" hidden>
+        </div>
+        <p class="hint tight">上传的图片会自动压到 640px 内并存入本机浏览器；正式素材请放进 <code>assets/motifs/</code> 后填 <code>../assets/motifs/</code> 相对路径。</p>
+      </div>
+
+      <div class="col-right">
+        <div class="form-grid">
+          <label class="full"><span>名称</span><input id="e-name"></label>
+          <label><span>别名</span><input id="e-alias"></label>
+          <label><span>类别</span><input id="e-cat" list="cat-list"><datalist id="cat-list"></datalist></label>
+          <label><span>分组</span><select id="e-group"></select></label>
+          <label><span>时期</span><input id="e-era" list="era-list"><datalist id="era-list"></datalist></label>
+          <label><span>施纹技法</span><input id="e-method"></label>
+          <label><span>常见位置</span><input id="e-pos"></label>
+          <label><span>器类分布</span><input id="e-wares"></label>
+          <label><span>结构形式</span><select id="e-structure"></select></label>
+          <label><span>工艺成因</span><select id="e-tech"></select></label>
+          <label><span>单元尺寸 mm</span><input id="e-unit"></label>
+          <label><span>重复周期 mm</span><input id="e-rperiod"></label>
+          <label><span>审定状态</span><select id="e-status"></select></label>
+          <label class="full"><span>构成描述</span><textarea id="e-desc" rows="2"></textarea></label>
+          <label class="full"><span>源流寓意</span><textarea id="e-meaning" rows="2"></textarea></label>
+          <label class="full"><span>设计元素（用顿号或逗号分隔）</span><input id="e-elements"></label>
+          <label class="full"><span>数据来源</span><input id="e-src"></label>
+          <label class="full"><span>图片路径</span><input id="e-imgpath"></label>
+        </div>
+      </div>
+    </div>
+
+    <div class="sheet-foot" id="edit-foot" hidden>
+      <button class="btn danger" id="btn-del">删除</button>
+      <span class="spacer"></span>
+      <button class="btn" id="btn-cancel">取消</button>
+      <button class="btn primary" id="btn-save">保存</button>
+    </div>
+
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script src="../js/data/motifs-data.js"></script>
+<script src="../js/database.js"></script>
+<!-- 右下角小垚垚：可拖拽 / 双击开对话框 / 右键菜单 -->
+<script src="../js/ai.js"></script>
+<script type="module">
+  import { mountWidget } from '../js/yaoyao-pet.js';
+  mountWidget();
+</script>
+</body>
+</html>

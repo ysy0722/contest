@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>商品详情 — 垚垚 · 泗水柘沟土陶</title>
+  <link rel="stylesheet" href="../css/style.css" />
+  <link rel="stylesheet" href="../css/pages.css" />
+  <style>
+    .crumb {
+      max-width: 1100px; margin: 0 auto 18px; font-size: 12.5px; color: #a08e76;
+      display: flex; gap: 8px; align-items: center;
+    }
+    .crumb a { color: #a9683a; text-decoration: none; }
+    .crumb a:hover { text-decoration: underline; }
+
+    .detail { max-width: 1100px; margin: 0 auto; display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 26px; }
+    @media (max-width: 800px) { .detail { grid-template-columns: 1fr; } }
+
+    .gallery-main {
+      width: 100%; aspect-ratio: 13/12; object-fit: cover; display: block;
+      border-radius: 16px; border: 1.5px solid rgba(163, 118, 61, 0.28); background: #f3e9d8;
+    }
+    .buy { display: flex; flex-direction: column; gap: 14px; }
+    .buy-cat { display: flex; align-items: center; gap: 10px; }
+    .buy-cat .cat-tag { font-size: 12px; padding: 3px 12px; border-radius: 12px; background: #f6ead8; color: #8a6a35; }
+    .buy-cat .eyebrow { font-size: 11px; letter-spacing: .22em; color: #c0a97e; }
+    .buy h1 { font-size: 24px; color: #4a3520; margin: 0; line-height: 1.4; }
+    .buy .sku-line { font-size: 12px; color: #a08e76; }
+    .buy .price { font-size: 30px; font-weight: 700; color: #c0392b; }
+    .buy .intro { font-size: 13.5px; line-height: 1.85; color: #5c4632; background: #fdf3dd; border-radius: 10px; padding: 10px 14px; margin: 0; }
+    .specs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 18px; margin: 0; }
+    .specs .spec { display: grid; grid-template-columns: 58px 1fr; font-size: 13px; color: #5c4632; border-bottom: 1px dashed rgba(163,118,61,.25); padding-bottom: 6px; }
+    .specs dt { color: #a08e76; }
+    .specs dd { margin: 0; }
+    .qty-row { display: flex; align-items: center; gap: 14px; }
+    .qty-row .lb { font-size: 13px; color: #8a7355; }
+    .acts { display: flex; flex-wrap: wrap; gap: 10px; }
+    .fav-btn {
+      border: 1.5px solid rgba(169, 104, 58, 0.45); background: transparent; color: #a9683a;
+      border-radius: 12px; padding: 10px 18px; font-size: 14px; cursor: pointer; font-family: inherit;
+    }
+    .fav-btn.on { color: #c0392b; border-color: rgba(192, 57, 43, 0.5); }
+    .custom-link { font-size: 13px; color: #a9683a; }
+    .custom-link a { color: #a9683a; }
+
+    .lower { max-width: 1280px; margin: 26px auto 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+    .lower .panel { margin: 0; }
+    @media (max-width: 960px) { .lower { grid-template-columns: 1fr; max-width: 640px; } }
+    .lower .eyebrow { font-size: 11px; letter-spacing: .24em; color: #c0a97e; margin: 0 0 6px; }
+    .lower .block-text { font-size: 13.5px; line-height: 1.85; color: #5c4632; margin: 0 0 12px; }
+    .kv-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 7px; }
+    .kv-list li { display: flex; justify-content: space-between; font-size: 13px; color: #5c4632; border-bottom: 1px dashed rgba(163,118,61,.22); padding-bottom: 5px; }
+    .kv-list li span:first-child { color: #a08e76; }
+
+    .also { max-width: 1100px; margin: 30px auto 0; }
+    .also h2 { font-size: 16px; color: #4a3520; margin: 0 0 14px; }
+    .also-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 14px; }
+  </style>
+</head>
+<body class="subpage">
+  <div class="backdrop" aria-hidden="true"></div>
+
+  <header class="topbar">
+    <a class="back-link" href="shop.html">← 商城</a>
+    <div class="brand">
+      <span class="brand-dot"></span>
+      <span class="brand-name">商品详情</span>
+      <span class="brand-sub">垚·陶 · 手作宠物陶器</span>
+    </div>
+    <div class="top-tools">
+      <a class="cart-link" href="cart.html">🧺 购物袋 <b class="cart-count">0</b></a>
+    </div>
+  </header>
+
+  <main class="page-main">
+    <nav class="crumb" id="crumb"></nav>
+
+    <div class="detail" id="detail">
+      <!-- JS 填充 -->
+    </div>
+
+    <div class="lower" id="lower">
+      <!-- JS 填充 -->
+    </div>
+
+    <section class="also" id="also"></section>
+
+    <div class="empty-box" id="notfound" hidden>
+      <p>没有找到这件器物。</p>
+      <a class="btn line" href="shop.html">← 回到商城</a>
+    </div>
+  </main>
+
+  <!-- 右下角小垚垚 -->
+  <script src="../js/data/products-data.js"></script>
+  <script src="../js/store.js"></script>
+  <script src="../js/ai.js"></script>
+  <script type="module">
+    import { mountWidget } from '../js/yaoyao-pet.js';
+    mountWidget();
+    YaoStore.refreshBadges();
+
+    const params = new URLSearchParams(location.search);
+    const sku = params.get('sku') || '';
+    const products = window.SHOP_DATA.products;
+    const p = products.find((x) => x.sku === sku);
+
+    if (!p) {
+      document.getElementById('notfound').hidden = false;
+      document.getElementById('detail').style.display = 'none';
+    } else {
+      document.title = p.name + ' — 商城 · 垚垚';
+
+      /* 面包屑 */
+      document.getElementById('crumb').innerHTML =
+        '<a href="shop.html">商城</a><span>/</span><span>' + p.category + '</span><span>/</span><span>' + p.name + '</span>';
+
+      const soldOut = p.stock <= 0;
+      let qty = 1;
+
+      const el = document.getElementById('detail');
+      el.innerHTML = `
+        <div>
+          <img class="gallery-main" src="../assets/products/${p.sku}.webp" alt="${p.name}"
+               onerror="this.style.visibility='hidden'" />
+        </div>
+        <div class="buy">
+          <div class="buy-cat">
+            <span class="cat-tag">${p.category}</span>
+            <span class="eyebrow">${p.craft}</span>
+          </div>
+          <h1>${p.name}</h1>
+          <span class="sku-line">编号 ${p.sku} · ${p.usage || ''}</span>
+          <div class="price">¥${p.price}</div>
+          <p class="intro">${p.intro}</p>
+          <dl class="specs">
+            ${[
+              ['工艺', p.craft], ['釉色', p.glaze], ['尺寸', p.size],
+              ['容量', p.capacity], ['材质', p.material], ['烧成', p.process],
+              ['库存', soldOut ? '暂时售罄' : p.stock + ' 件'], ['发货', p.leadTime]
+            ].map(([k, v]) => `<div class="spec"><dt>${k}</dt><dd>${v ?? '—'}</dd></div>`).join('')}
+          </dl>
+          <div class="qty-row">
+            <span class="lb">数量</span>
+            <div class="stepper">
+              <button type="button" id="qMinus" ${qty <= 1 ? 'disabled' : ''}>−</button>
+              <span class="q" id="qVal">1</span>
+              <button type="button" id="qPlus" ${soldOut ? 'disabled' : ''}>+</button>
+            </div>
+          </div>
+          <div class="acts">
+            <button class="btn solid" id="addBtn" ${soldOut ? 'disabled' : ''}>${soldOut ? '暂时售罄' : '放进购物袋'}</button>
+            <button class="btn line" id="buyNowBtn" ${soldOut ? 'disabled' : ''}>立即购买</button>
+            <button class="fav-btn" id="favBtn"></button>
+          </div>
+          ${p.customizable ? '<span class="custom-link">这件支持定制 → <a href="customize.html">去定制器做一件专属的</a></span>' : ''}
+        </div>`;
+
+      /* 数量步进 */
+      const qVal = document.getElementById('qVal');
+      const qMinus = document.getElementById('qMinus');
+      const qPlus = document.getElementById('qPlus');
+      function setQty(n) {
+        qty = Math.max(1, Math.min(99, n));
+        qVal.textContent = qty;
+        qMinus.disabled = qty <= 1;
+      }
+      qMinus.addEventListener('click', () => setQty(qty - 1));
+      qPlus.addEventListener('click', () => setQty(qty + 1));
+
+      /* 加购 */
+      function addToCart() {
+        YaoStore.cart.add({
+          sku: p.sku,
+          name: p.name,
+          price: p.price,
+          qty: qty,
+          spec: p.glaze + ' · ' + p.size,
+          image: '../assets/products/' + p.sku + '.webp',
+          custom: null
+        });
+        return confirm('已放进购物袋：' + p.name + '\n\n去购物袋结算吗？');
+      }
+      document.getElementById('addBtn').addEventListener('click', () => {
+        if (addToCart()) location.href = 'cart.html';
+      });
+      document.getElementById('buyNowBtn').addEventListener('click', () => {
+        addToCart();
+        location.href = 'checkout.html';
+      });
+
+      /* 收藏 */
+      const favBtn = document.getElementById('favBtn');
+      function paintFav() {
+        const on = YaoStore.fav.hasProduct(p.sku);
+        favBtn.textContent = on ? '♥ 已收藏' : '♡ 收藏';
+        favBtn.classList.toggle('on', on);
+      }
+      favBtn.addEventListener('click', () => { YaoStore.fav.toggleProduct(p.sku); paintFav(); });
+      paintFav();
+
+      /* 下半区：介绍 / 规格清单 / 使用与配送 */
+      document.getElementById('lower').innerHTML = `
+        <div class="panel">
+          <p class="eyebrow">STORY</p>
+          <h2>这件是怎么做的</h2>
+          <p class="block-text">${p.intro}</p>
+          <p class="block-text muted">${p.tags ? p.tags.map((t) => '#' + t).join('　') : ''}</p>
+        </div>
+        <div class="panel">
+          <p class="eyebrow">DETAILS</p>
+          <h2>尺寸与材质</h2>
+          <ul class="kv-list">
+            <li><span>尺寸</span><span>${p.size}</span></li>
+            <li><span>容量</span><span>${p.capacity}</span></li>
+            <li><span>材质</span><span>${p.material}</span></li>
+            <li><span>烧成</span><span>${p.process}</span></li>
+            <li><span>产地</span><span>泗水柘沟 · 工作室手作</span></li>
+          </ul>
+        </div>
+        <div class="panel">
+          <p class="eyebrow">CARE</p>
+          <h2>使用与配送</h2>
+          <ul class="kv-list">
+            <li><span>发货</span><span>${p.leadTime}</span></li>
+            <li><span>包装</span><span>珍珠棉 + 硬纸盒，易碎件单独加固</span></li>
+            <li><span>售后</span><span>运输破损可换新，7 天内申请</span></li>
+          </ul>
+        </div>`;
+
+      /* 同类目推荐 */
+      const related = products.filter((x) => x.category === p.category && x.sku !== p.sku).slice(0, 4);
+      if (related.length) {
+        document.getElementById('also').innerHTML =
+          '<h2>同类目还有</h2><div class="also-grid">' +
+          related.map((r) => `
+            <a class="prod-card" href="product.html?sku=${encodeURIComponent(r.sku)}">
+              <img class="prod-img" loading="lazy" src="../assets/products/${r.sku}.webp" alt="${r.name}"
+                   onerror="this.style.visibility='hidden'" />
+              <div class="prod-body">
+                <div class="prod-name">${r.name}</div>
+                <div class="prod-row"><span class="prod-price">¥${r.price}</span></div>
+              </div>
+            </a>`).join('') + '</div>';
+      }
+    }
+  </script>
+<script src="../js/site-footer.js"></script>
+</body>
+</html>

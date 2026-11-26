@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>垚垚 · 泗水柘沟土陶</title>
+  <link rel="stylesheet" href="css/style.css" />
+  <script>
+    /* 没登录就来主页 → 回登录页（sessionStorage 为主，localStorage 兜底） */
+    (function () {
+      var raw = null;
+      try { raw = sessionStorage.getItem('yaoyao_user'); } catch (e) { raw = null; }
+      if (!raw) {
+        try { raw = localStorage.getItem('yaoyao_user'); } catch (e) { raw = null; }
+      }
+      if (!raw) { location.replace('index.html'); }
+    })();
+  </script>
+</head>
+<body class="home-scroll">
+  <!-- 背景：纯色 + 回纹底纹 -->
+  <div class="backdrop" aria-hidden="true"></div>
+  <div class="cov-grain" aria-hidden="true"></div>
+
+  <header class="topbar">
+    <div class="brand">
+      <img class="brand-ava" src="assets/pet/avatar.webp" alt="垚垚" draggable="false">
+      <span class="brand-name" id="brandName">垚垚</span>
+      <span class="brand-sub" id="brandSub">泗水柘沟土陶</span>
+    </div>
+    <div class="topbar-right">
+      <span class="who-me" id="whoMe" hidden></span>
+      <button type="button" class="logout-btn" id="logoutBtn" title="退出登录，回到登录页">退出</button>
+    </div>
+  </header>
+
+  <main class="stage" id="stage">
+    <!-- 环绕轨道的“地面”椭圆 -->
+    <div class="orbit-path" id="orbitPath" aria-hidden="true"></div>
+
+    <!-- 中间的小人儿：登录页同款立绘（静态，眼睛跟着鼠标转、会眨眼） -->
+    <div class="avatar" id="avatar" title="垚垚在看着你哦">
+      <div class="avatar-inner" id="avatarInner">
+        <div class="doll">
+          <div class="doll__figure">
+            <!-- 陶瓷转台：双层陶轮，垫在脚下 -->
+            <svg class="doll__pedestal" viewBox="0 0 360 150" aria-hidden="true" preserveAspectRatio="xMidYMax meet">
+              <defs>
+                <!-- 台身：横向渐变模拟圆柱受光 -->
+                <linearGradient id="pdSide" x1="0" y1="0" x2="1" y2="0">
+                  <stop offset="0"    stop-color="#c49158"/>
+                  <stop offset="0.24" stop-color="#f2dcb2"/>
+                  <stop offset="0.5"  stop-color="#e2bd85"/>
+                  <stop offset="0.8"  stop-color="#d1a163"/>
+                  <stop offset="1"    stop-color="#a97a45"/>
+                </linearGradient>
+                <!-- 底座圈：比台身更深一档 -->
+                <linearGradient id="pdFoot" x1="0" y1="0" x2="1" y2="0">
+                  <stop offset="0"    stop-color="#a5744a"/>
+                  <stop offset="0.3"  stop-color="#caa26e"/>
+                  <stop offset="0.75" stop-color="#b58754"/>
+                  <stop offset="1"    stop-color="#8f6238"/>
+                </linearGradient>
+                <!-- 台面：釉面径向渐变 -->
+                <radialGradient id="pdTopG" cx="0.5" cy="0.35" r="0.8">
+                  <stop offset="0"    stop-color="#fffaf0"/>
+                  <stop offset="0.55" stop-color="#f8e9cb"/>
+                  <stop offset="1"    stop-color="#ecd6ab"/>
+                </radialGradient>
+                <radialGradient id="pdShadow" cx="0.5" cy="0.5" r="0.5">
+                  <stop offset="0"    stop-color="rgba(110,58,18,.22)"/>
+                  <stop offset="0.7"  stop-color="rgba(110,58,18,.10)"/>
+                  <stop offset="1"    stop-color="rgba(110,58,18,0)"/>
+                </radialGradient>
+              </defs>
+
+              <!-- 落地软阴影 -->
+              <ellipse cx="180" cy="134" rx="164" ry="13" fill="url(#pdShadow)"/>
+
+              <!-- 底座圈（下 层，略内收） -->
+              <path d="M64,102 L64,120 A116,17 0 0 0 296,120 L296,102 Z" fill="url(#pdFoot)"/>
+              <ellipse cx="180" cy="102" rx="116" ry="15" fill="rgba(90,52,20,.18)"/>
+
+              <!-- 台身（上层主鼓） -->
+              <path d="M28,44 L28,96 A152,26 0 0 0 332,96 L332,44 Z" fill="url(#pdSide)"/>
+              <!-- 左侧釉面高光 -->
+              <path d="M58,50 Q52,74 60,96" fill="none" stroke="rgba(255,246,224,.55)" stroke-width="7" stroke-linecap="round"/>
+              <!-- 台身口沿下的一圈阴刻线 -->
+              <path d="M28,50 A152,26 0 0 0 332,50" fill="none" stroke="rgba(120,70,30,.22)" stroke-width="2"/>
+
+              <!-- 台面（釉面顶） -->
+              <ellipse cx="180" cy="44" rx="152" ry="26" fill="url(#pdTopG)"/>
+              <ellipse cx="180" cy="44" rx="152" ry="26" fill="none" stroke="#c9904e" stroke-width="2.5"/>
+              <!-- 金色口沿（内圈细线，双钩） -->
+              <ellipse cx="180" cy="44.5" rx="143" ry="23.5" fill="none" stroke="rgba(214,164,88,.75)" stroke-width="1.2"/>
+              <!-- 釉面内环刻线 -->
+              <ellipse cx="180" cy="45" rx="106" ry="16.5" fill="none" stroke="rgba(176,106,40,.28)" stroke-width="1.3" stroke-dasharray="8 6"/>
+
+              <!-- 正面的"垚"字印章 -->
+              <rect x="166" y="66" width="28" height="28" rx="5" fill="rgba(160,70,32,.16)" stroke="rgba(160,70,32,.38)" stroke-width="1.2"/>
+              <text x="180" y="87" text-anchor="middle" font-size="19" font-weight="700"
+                    font-family="Kaiti SC, KaiTi, STKaiti, serif" fill="rgba(150,62,26,.62)">垚</text>
+            </svg>
+            <img class="doll__img" src="assets/character/avatar-base.png" alt="垚垚" draggable="false" />
+            <span class="doll__eye doll__eye--l" aria-hidden="true">
+              <img class="doll__iris" src="assets/character/eye-l.png" alt="" draggable="false" />
+              <span class="doll__lid"></span>
+            </span>
+            <span class="doll__eye doll__eye--r" aria-hidden="true">
+              <img class="doll__iris" src="assets/character/eye-r.png" alt="" draggable="false" />
+              <span class="doll__lid"></span>
+            </span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 环绕卡片由 js/main.js 注入 -->
+    <div class="orbit" id="orbit"></div>
+  </main>
+
+  <!-- ============ 首屏结束，向下滚动进入杂志式内容 ============ -->
+  <div class="home-below">
+
+    <!-- 01 · 封面（大标题 + 产品图 + 索引条） -->
+    <section class="cover-sec">
+      <div class="cover__field" aria-hidden="true"></div>
+      <div class="cover cov-shell">
+        <div class="cover__meta">
+          <span class="cov-num">01 / 06</span>
+          <span class="cov-eyebrow">COVER · 2026 秋</span>
+        </div>
+
+        <div class="cover__stage">
+          <div class="cover__left">
+            <h1 class="cover__title cov-display">
+              THE ART<br><span class="cover__title-2">OF CLAY</span>
+            </h1>
+            <div class="cover__cn">
+              <p class="cov-title-cn">让泥土，成为陪伴。</p>
+            <p class="cover__lead">非遗陶器，手工制作。可以买走一只，也可以留下一道自己的纹样。</p>
+            </div>
+          </div>
+
+          <div class="cover__right">
+            <figure class="cov-fig">
+              <div class="cov-fig__box">
+                <img class="cov-fig__img" src="assets/site/cover-bowl.webp" alt="山河绞胎 · 犬用陶瓷食盆" loading="lazy" />
+              </div>
+              <figcaption class="cov-fig__cap">山河绞胎 · 犬用陶瓷食盆</figcaption>
+            </figure>
+            <p class="cover__series cov-micro">手作陶器 · 2026</p>
+          </div>
+        </div>
+
+        <div class="cover__foot">
+          <span class="cover__scroll">
+            <span class="cov-micro">向下滚动</span>
+            <span class="cover__arrow" aria-hidden="true"></span>
+          </span>
+        </div>
+      </div>
+    </section>
+
+    <!-- 02 · 这一期的器物 -->
+    <section class="hb-ch" data-ch="1">
+      <div class="hb-shell">
+        <header class="hb-head rv">
+          <span class="hb-num">02 / 06</span>
+          <span class="hb-eyebrow">THIS ISSUE</span>
+          <h2>这一期，四件器物</h2>
+          <p>不按商品目录排。这一期挑了三件放在前面——一只犬用食盆、一只自动蓄水碗、一块刻花名牌。</p>
+          <a class="hb-more" href="pages/shop.html">逛全部陶器 →</a>
+        </header>
+        <div class="hb-issue-grid rv" style="--rvd:.12s" id="hbFeatured"></div>
+        <p class="hb-note rv" style="--rvd:.2s">全手工制作，同一款之间会有色差和尺寸差异。定做约 25–30 天，现货 3 天内发出。</p>
+        <div class="hb-marquee" aria-hidden="true">
+          <div class="hb-marquee-track" id="hbMarquee"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 03 · 从泥到器 -->
+    <section class="hb-ch" data-ch="2">
+      <div class="hb-shell hb-craft">
+        <div class="hb-craft-text">
+          <span class="hb-num rv">03 / 06</span>
+          <span class="hb-eyebrow rv" style="--rvd:.05s">FROM CLAY TO VESSEL</span>
+          <h2 class="rv" style="--rvd:.1s">从泥到器</h2>
+          <p class="hb-lead rv" style="--rvd:.15s">一件器物在窑里待十几个小时，人在旁边守着。这一段过程很少被看见，但它决定了最后的手感。</p>
+          <ol class="hb-steps">
+            <li class="rv" style="--rvd:.2s"><span class="no">01</span><div><h3>醒泥</h3><p>泥里有气，气不放掉，烧出来就裂。摊开、洒水、盖上湿布，放几天。</p></div></li>
+            <li class="rv" style="--rvd:.28s"><span class="no">02</span><div><h3>拉坯</h3><p>一只杯子大约三分钟。壁厚 3mm 上下，太薄撑不住釉，太厚端着沉。</p></div></li>
+            <li class="rv" style="--rvd:.36s"><span class="no">03</span><div><h3>修坯上釉</h3><p>半干时修底足，素烧一次让坯体结实，再上薄薄一层釉。</p></div></li>
+            <li class="rv" style="--rvd:.44s"><span class="no">04</span><div><h3>还原烧</h3><p>1280℃ 烧十几个小时。窑里氧气不足，釉里的铁被还原，青色才出来。</p></div></li>
+          </ol>
+          <a class="hb-more rv" style="--rvd:.5s" href="pages/database.html">去纹样数据库看看 →</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- 04 · 留下一道纹样 -->
+    <section class="hb-ch" data-ch="3">
+      <div class="hb-shell">
+        <header class="hb-head hb-center rv">
+          <span class="hb-num">04 / 06</span>
+          <span class="hb-eyebrow">MAKE IT YOURS</span>
+          <h2>留下一道纹样</h2>
+          <p>选器型、选纹样、选颜色，在页面上直接看效果。做好之后可以存下来，也可以直接下单。</p>
+        </header>
+        <div class="hb-custom-grid">
+          <div class="hb-cell rv"><img class="hb-cell-img" src="assets/products/ZG-SB-01.webp" alt="选器型" draggable="false"><p>01 选器型</p><span class="hb-cell-sub">食盆 / 水碗 / 纪念罐</span></div>
+          <div class="hb-cell rv" style="--rvd:.12s"><img class="hb-cell-img" src="assets/products/ZG-BJ-01.webp" alt="选纹样" draggable="false"><p>02 选纹样</p><span class="hb-cell-sub">工艺纹样 · 六类</span></div>
+          <div class="hb-cell rv" style="--rvd:.24s"><img class="hb-cell-img" src="assets/products/ZG-GP-01.webp" alt="看效果" draggable="false"><p>03 看效果</p><span class="hb-cell-sub">成品预览 · 可直接下单</span></div>
+        </div>
+        <div class="hb-acts rv" style="--rvd:.3s">
+          <a class="hb-btn solid" href="pages/customize.html">开始定制 →</a>
+          <a class="hb-btn text" href="pages/database.html">先看看纹样库</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- 05 · 工艺故事 -->
+    <section class="hb-ch" data-ch="5">
+      <div class="hb-shell">
+        <header class="hb-head hb-center rv">
+          <span class="hb-num">05 / 06</span>
+          <span class="hb-eyebrow">STORIES</span>
+          <h2>工艺故事</h2>
+          <p>泥、窑、釉，还有那些试了四个月才成功的一条线。这些小事很少被讲起，但器物上的每一处讲究都是从这儿来的。</p>
+        </header>
+        <div class="hb-story-grid">
+          <a class="hb-story rv" href="pages/story.html?slug=from-clay">
+            <span class="ix">01</span>
+            <h3>从一块泥开始</h3>
+            <span class="en">FROM A LUMP OF CLAY</span>
+            <p>拉坯之前要先「醒泥」。泥里有气，气不放掉，烧出来就会裂。这一段等待，是整件事里最不被看见的部分。</p>
+            <span class="ft"><i>2026 · 春</i><em>读这篇 →</em></span>
+          </a>
+          <a class="hb-story rv" style="--rvd:.12s" href="pages/story.html?slug=wood-kiln">
+            <span class="ix">02</span>
+            <h3>柴窑三天</h3>
+            <span class="en">THREE DAYS OF WOOD</span>
+            <p>一窑烧七十二小时，两个人轮班看火。出窑率不到六成，剩下的都是学费。</p>
+            <span class="ft"><i>2026 · 夏</i><em>读这篇 →</em></span>
+          </a>
+          <a class="hb-story rv" style="--rvd:.24s" href="pages/story.html?slug=one-line">
+            <span class="ix">03</span>
+            <h3>一道线，试了四个月</h3>
+            <span class="en">ONE LINE, FOUR MONTHS</span>
+            <p>想在器物腰部留一条 2mm 的留白，让釉在那里断开。听起来简单，做起来不是。</p>
+            <span class="ft"><i>2026 · 秋</i><em>读这篇 →</em></span>
+          </a>
+        </div>
+        <div class="hb-acts rv" style="--rvd:.3s">
+          <a class="hb-btn text" href="pages/story.html">全部故事 →</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- 06 · 认识垚垚 -->
+    <section class="hb-ch" data-ch="4">
+      <div class="hb-shell hb-meet">
+        <div class="hb-meet-face rv">
+          <div class="doll__figure hb-meet-fig">
+            <img class="doll__img" src="assets/character/avatar-base.png" alt="垚垚" draggable="false" />
+            <span class="doll__eye doll__eye--l" aria-hidden="true">
+              <img class="doll__iris" src="assets/character/eye-l.png" alt="" draggable="false" />
+              <span class="doll__lid"></span>
+            </span>
+            <span class="doll__eye doll__eye--r" aria-hidden="true">
+              <img class="doll__iris" src="assets/character/eye-r.png" alt="" draggable="false" />
+              <span class="doll__lid"></span>
+            </span>
+          </div>
+          <p class="hb-micro">YAO · 一直在页面右下角</p>
+        </div>
+        <div class="hb-meet-text rv" style="--rvd:.12s">
+          <span class="hb-num">06 / 06</span>
+          <span class="hb-eyebrow">MEET YAO</span>
+          <h2>认识垚垚</h2>
+          <p class="hb-lead">她不是页面里的一个板块，是飘在右下角的一只小家伙。可以拖、可以甩，问她哪只食盆适合猫、釉色为什么不一样，也可以让她陪你挑一件。</p>
+          <p class="hb-small">她记得你们聊过什么，回答的时候还会做表情——你问价格库存，她是真的去查了货再答的。</p>
+          <div class="hb-acts">
+            <a class="hb-btn solid" href="pages/agent.html">和垚垚聊聊 →</a>
+            <a class="hb-btn text" href="pages/shop.html">先去逛逛陶器</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <footer class="hb-foot">垚·陶 · 泗水柘沟土陶 · 手作有温度，色差是性格</footer>
+  </div>
+
+  <script src="js/data/products-data.js"></script>
+  <script src="js/ai.js"></script>
+  <script>
+    /* 下方内容区：精选商品（每类目第一件取 3 件）+ 工艺跑马灯 */
+    (function () {
+      var d = window.SHOP_DATA || { products: [] };
+      var feat = d.products.filter(function (p) { return /ZG-(SB|SW|GP)-01$/.test(p.sku); }).slice(0, 3);
+      var box = document.getElementById('hbFeatured');
+      if (box) {
+        box.innerHTML = feat.map(function (p) {
+          return '<a class="hb-item" href="pages/shop.html">' +
+            '<img loading="lazy" src="assets/products/' + p.sku + '.webp" alt="' + p.name + '" ' +
+            'onerror="this.style.visibility=\'hidden\'" />' +
+            '<div class="row"><span class="name">' + p.name + '</span>' +
+            '<span class="price">¥' + p.price + '</span></div>' +
+            '<div class="meta">' + p.craft + ' · ' + p.glaze + '</div></a>';
+        }).join('');
+      }
+      var mq = document.getElementById('hbMarquee');
+      if (mq) {
+        var items = ['绞胎', '五色陶土', '窑变', '柘红素陶', '刻花', '素陶原色'];
+        var seq = items.concat(items).map(function (t) { return '<span>' + t + '</span>'; }).join('');
+        mq.innerHTML = seq + seq;   // 两份内容循环滚动更顺滑
+      }
+    })();
+  </script>
+  <script src="js/main.js"></script>
+  <script src="js/doll-eyes.js"></script>
+  <script>
+    /* 滚动入场动画：带 .rv 的元素滚进视口时淡入上浮（纯增色，JS 失效时不影响内容显示） */
+    (function () {
+      var els = [].slice.call(document.querySelectorAll('.rv'));
+      if (!els.length || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      document.documentElement.classList.add('rv-enabled');
+      var ticking = false;
+      function check() {
+        ticking = false;
+        var limit = window.innerHeight * 0.94;
+        els = els.filter(function (el) {
+          var r = el.getBoundingClientRect();
+          if (r.top < limit && r.bottom > 0) { el.classList.add('on'); return false; }
+          return true;
+        });
+        if (!els.length) {
+          window.removeEventListener('scroll', onScroll);
+          window.removeEventListener('resize', onScroll);
+        }
+      }
+      function onScroll() {
+        if (!ticking) { ticking = true; requestAnimationFrame(check); }
+      }
+      window.addEventListener('scroll', onScroll, { passive: true });
+      window.addEventListener('resize', onScroll);
+      check();
+    })();
+  </script>
+</body>
+</html>

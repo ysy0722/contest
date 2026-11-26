@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>个人中心 — 垚垚 · 泗水柘沟土陶</title>
+  <link rel="stylesheet" href="../css/style.css" />
+  <link rel="stylesheet" href="../css/pages.css" />
+  <style>
+    .ac-layout { max-width: 1100px; margin: 0 auto; display: grid; grid-template-columns: 200px minmax(0, 1fr); gap: 22px; align-items: start; }
+    @media (max-width: 760px) { .ac-layout { grid-template-columns: 1fr; } }
+
+    .ac-nav { position: sticky; top: 10px; display: flex; flex-direction: column; gap: 6px; }
+    .ac-nav button {
+      text-align: left; border: 1.5px solid transparent; background: transparent;
+      color: #7c6854; font-size: 14px; padding: 11px 16px; border-radius: 12px;
+      cursor: pointer; font-family: inherit; transition: all .15s; display: flex; justify-content: space-between; align-items: center;
+    }
+    .ac-nav button:hover { background: rgba(169, 104, 58, 0.08); }
+    .ac-nav button.on { background: linear-gradient(135deg, #e9a05e, #d98b4c); color: #fff8ec; font-weight: 600; }
+    .ac-nav .cnt { font-size: 12px; opacity: .8; }
+
+    .tile-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 14px; margin-bottom: 18px; }
+    .tile {
+      background: #fffdf8; border: 1.5px solid rgba(163, 118, 61, 0.28); border-radius: 14px;
+      padding: 22px 14px 16px; text-align: center; cursor: pointer; transition: all .16s; font-family: inherit; border-width: 1.5px;
+    }
+    .tile:hover { transform: translateY(-3px); box-shadow: 0 8px 20px rgba(120, 80, 40, 0.14); }
+    .tile .big { font-size: 26px; font-weight: 700; color: #a9683a; }
+    .tile .lb { font-size: 12.5px; color: #8a7355; margin-top: 4px; }
+
+    /* 订单卡 */
+    .order-card { border-top: 1px dashed rgba(163, 118, 61, 0.25); padding: 16px 0; }
+    .order-card:first-of-type { border-top: 0; padding-top: 0; }
+    .order-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+    .order-code { font-size: 14px; font-weight: 700; color: #4a3520; cursor: pointer; }
+    .order-code:hover { color: #a9683a; }
+    .order-time { font-size: 12px; color: #a08e76; }
+    .order-items { list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap: 5px; }
+    .order-items li { display: flex; gap: 10px; font-size: 13px; color: #5c4632; }
+    .order-items .nm { flex: 1; min-width: 0; font-weight: 600; color: #4a3520; }
+    .order-items .sp, .order-items .qt { color: #a08e76; font-size: 12px; }
+    .order-foot { display: flex; justify-content: space-between; align-items: center; margin-top: 12px; gap: 12px; flex-wrap: wrap; }
+    .order-foot .amt { font-size: 15px; font-weight: 700; color: #c0392b; }
+    .order-foot .ops { display: flex; gap: 8px; flex-wrap: wrap; }
+
+    .tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+
+    /* 收藏/定做网格 */
+    .fav-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 14px; }
+
+    /* 定做方案卡 */
+    .design-card { background: #fffdf8; border: 1.5px solid rgba(163, 118, 61, 0.28); border-radius: 14px; padding: 14px; }
+    .design-card svg { width: 100%; height: 130px; display: block; }
+    .design-card .nm { font-size: 13.5px; font-weight: 600; color: #4a3520; margin-top: 8px; }
+    .design-card .meta { font-size: 12px; color: #a08e76; margin-top: 3px; }
+    .design-card .ops { display: flex; gap: 8px; margin-top: 10px; }
+
+    /* 地址卡 */
+    .addr-card { background: #fffdf8; border: 1.5px solid rgba(163, 118, 61, 0.28); border-radius: 14px; padding: 16px 18px; margin-bottom: 12px; }
+    .addr-card .who { font-size: 14.5px; font-weight: 600; color: #4a3520; display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+    .addr-card .where { font-size: 13px; color: #5c4632; margin-top: 6px; line-height: 1.7; }
+    .addr-card .ops { display: flex; gap: 10px; margin-top: 10px; align-items: center; }
+    .addr-card .ops .del { border: 0; background: none; color: #a05248; font-size: 12.5px; cursor: pointer; font-family: inherit; padding: 0; }
+
+    .back-to { font-size: 13px; margin-bottom: 14px; }
+    .back-to a { color: #a9683a; text-decoration: none; }
+    .back-to a:hover { text-decoration: underline; }
+  </style>
+</head>
+<body class="subpage">
+  <div class="backdrop" aria-hidden="true"></div>
+
+  <header class="topbar">
+    <a class="back-link" href="../home.html">← 返回</a>
+    <div class="brand">
+      <span class="brand-dot"></span>
+      <span class="brand-name">个人中心</span>
+      <span class="brand-sub">垚·陶 · 订单 / 收藏 / 定做 / 地址</span>
+    </div>
+    <div class="top-tools">
+      <a class="cart-link" href="cart.html">🧺 购物袋 <b class="cart-count">0</b></a>
+    </div>
+  </header>
+
+  <main class="page-main">
+    <div class="page-head">
+      <p class="eyebrow">ACCOUNT</p>
+      <h1>我的</h1>
+      <p>订单、收藏、定做方案和收货地址都在这里。第一版数据存在这台设备的浏览器里。</p>
+    </div>
+
+    <div class="ac-layout">
+      <nav class="ac-nav" id="acNav"></nav>
+      <div id="acView"></div>
+    </div>
+  </main>
+
+  <script src="../js/data/products-data.js"></script>
+  <script src="../js/data/crafts-data.js"></script>
+  <script src="../js/store.js"></script>
+  <script src="../js/ai.js"></script>
+  <script type="module">
+    import { mountWidget } from '../js/yaoyao-pet.js';
+    mountWidget();
+    YaoStore.refreshBadges();
+
+    const navEl = document.getElementById('acNav');
+    const view = document.getElementById('acView');
+
+    const TABS = [
+      { id: 'home',      label: '概览' },
+      { id: 'orders',    label: '我的订单' },
+      { id: 'favorites', label: '我的收藏' },
+      { id: 'designs',   label: '我的定做' },
+      { id: 'addresses', label: '收货地址' }
+    ];
+
+    /* ---------------- 侧边导航 ---------------- */
+    function paintNav(cur) {
+      const counts = {
+        orders: YaoStore.orders.all().length,
+        favorites: YaoStore.fav.count(),
+        designs: YaoStore.designs.all().length,
+        addresses: YaoStore.addr.all().length
+      };
+      navEl.innerHTML = '';
+      TABS.forEach((t) => {
+        const b = document.createElement('button');
+        b.className = t.id === cur ? 'on' : '';
+        b.innerHTML = `<span>${t.label}</span>` +
+          (counts[t.id] !== undefined ? `<span class="cnt">${counts[t.id]}</span>` : '');
+        b.addEventListener('click', () => { location.hash = '#' + t.id; });
+        navEl.appendChild(b);
+      });
+    }
+
+    /* ---------------- 概览 ---------------- */
+    function renderHome() {
+      const paid = YaoStore.orders.all().filter((o) => o.status === '待支付').length;
+      view.innerHTML = `
+        <div class="tile-grid">
+          <button class="tile" data-go="orders"><div class="big">${YaoStore.orders.all().length}</div><div class="lb">我的订单${paid ? '（' + paid + ' 单待支付）' : ''}</div></button>
+          <button class="tile" data-go="favorites"><div class="big">${YaoStore.fav.count()}</div><div class="lb">我的收藏</div></button>
+          <button class="tile" data-go="designs"><div class="big">${YaoStore.designs.all().length}</div><div class="lb">我的定做</div></button>
+          <button class="tile" data-go="addresses"><div class="big">${YaoStore.addr.all().length}</div><div class="lb">收货地址</div></button>
+        </div>
+        <div class="panel">
+          <h2><span class="num">TIP</span> 现在就去</h2>
+          <div style="display:flex;gap:10px;flex-wrap:wrap">
+            <a class="btn solid" href="customize.html">去定制器做一件</a>
+            <a class="btn line" href="shop.html">去逛陶器</a>
+          </div>
+        </div>`;
+      view.querySelectorAll('.tile').forEach((t) =>
+        t.addEventListener('click', () => { location.hash = '#' + t.dataset.go; }));
+    }
+
+    /* ---------------- 我的订单 ---------------- */
+    const STATUS_ALL = ['全部', '待支付', '已支付', '已发货', '已完成', '已取消'];
+
+    function orderCard(o) {
+      return `
+        <article class="order-card">
+          <div class="order-head">
+            <div>
+              <span class="order-code" data-code="${o.code}">${o.code}</span>
+              <span class="order-time"> · ${YaoStore.time(o.createdAt)}</span>
+            </div>
+            <span class="status-chip s-${o.status}">${o.status}</span>
+          </div>
+          <ul class="order-items">
+            ${o.items.map((it) => `
+              <li><span class="nm">${it.name}</span><span class="sp">${it.spec || ''}</span><span class="qt">× ${it.qty}</span></li>`).join('')}
+          </ul>
+          <div class="order-foot">
+            <span class="amt">${YaoStore.money(o.amount)} <span class="hint-line">（含运费 ${YaoStore.money(o.freight || 0)}）</span></span>
+            <span class="ops">
+              <a class="btn line sm" href="#order/${encodeURIComponent(o.code)}">订单详情</a>
+              ${o.status === '待支付' ? '<button class="btn solid sm" data-pay="' + o.code + '">去支付</button>' : ''}
+            </span>
+          </div>
+        </article>`;
+    }
+
+    function renderOrders() {
+      let cur = '全部';
+      const list = YaoStore.orders.all();
+      view.innerHTML = `
+        <div class="panel">
+          <h2><span class="num">01</span> 我的订单</h2>
+          <div class="tabs chip-row" id="oTabs"></div>
+          <div id="oList"></div>
+        </div>`;
+
+      function paintList() {
+        const filtered = cur === '全部' ? list : list.filter((o) => o.status === cur);
+        const oList = document.getElementById('oList');
+        oList.innerHTML = filtered.length
+          ? filtered.map(orderCard).join('')
+          : '<p class="muted" style="padding:16px 0">没有' + (cur === '全部' ? '' : cur) + '订单。</p>';
+
+        oList.querySelectorAll('.order-code').forEach((c) =>
+          c.addEventListener('click', () => { location.hash = '#order/' + encodeURIComponent(c.dataset.code); }));
+        oList.querySelectorAll('[data-pay]').forEach((b) =>
+          b.addEventListener('click', () => {
+            YaoStore.orders.pay(b.dataset.pay);
+            renderOrders();
+          }));
+      }
+
+      const tabsEl = document.getElementById('oTabs');
+      STATUS_ALL.forEach((s) => {
+        const b = document.createElement('button');
+        b.textContent = s + (s === '全部' ? ' ' + list.length : ' ' + list.filter((o) => o.status === s).length);
+        if (s === cur) b.classList.add('on');
+        b.addEventListener('click', () => {
+          cur = s;
+          tabsEl.querySelectorAll('button').forEach((x) => x.classList.remove('on'));
+          b.classList.add('on');
+          paintList();
+        });
+        tabsEl.appendChild(b);
+      });
+      paintList();
+    }
+
+    /* ---------------- 订单详情 ---------------- */
+    const STEPS = ['待支付', '已支付', '已发货', '已完成'];
+
+    function renderOrderDetail(code) {
+      const o = YaoStore.orders.find(code);
+      if (!o) {
+        view.innerHTML = `
+          <div class="panel"><p class="muted">没有找到订单 ${code}（订单只存本机）。</p>
+          <a class="btn line sm" href="#orders" style="margin-top:10px">← 我的订单</a></div>`;
+        return;
+      }
+      const idx = o.status === '已取消' ? -1 : STEPS.indexOf(o.status);
+      view.innerHTML = `
+        <div class="back-to"><a href="#orders">← 我的订单</a></div>
+        <div class="panel">
+          <div class="order-head">
+            <h2 style="margin:0">${o.code}</h2>
+            <span class="status-chip s-${o.status}">${o.status}</span>
+          </div>
+          ${o.status !== '已取消' ? `
+            <div class="progress">
+              ${STEPS.map((s, i) => `
+                <div class="step ${i < idx ? 'is-done' : ''} ${i === idx ? 'is-now' : ''}">${s}</div>`).join('')}
+            </div>` : ''}
+          <div class="panel" style="max-width:none;margin:16px 0 0;padding:14px 16px">
+            <h2 style="margin:0 0 10px">商品</h2>
+            <ul class="item-lines">
+              ${o.items.map((it) => `
+                <li><span class="nm">${it.name}</span><span class="sp">${it.spec || ''}${it.custom ? ' · 定做' : ''}</span><span class="qt">× ${it.qty}</span><span class="sm">${YaoStore.money(it.price * it.qty)}</span></li>`).join('')}
+            </ul>
+          </div>
+          <div class="panel" style="max-width:none;margin:12px 0 0;padding:14px 16px">
+            <h2 style="margin:0 0 10px">收货信息</h2>
+            <p class="hint-line" style="font-size:13px;color:#5c4632;margin:0">
+              ${o.address.name} · ${o.address.phone}<br/>${o.address.city} ${o.address.detail}${o.address.note ? '<br/>备注：' + o.address.note : ''}
+            </p>
+            <p class="hint-line" style="margin:10px 0 0">
+              支付方式：${o.payMethod} · 下单时间：${YaoStore.time(o.createdAt)}
+              ${o.paidAt ? ' · 支付：' + YaoStore.time(o.paidAt) : ''}
+              ${o.shippedAt ? ' · 发货：' + YaoStore.time(o.shippedAt) + (o.tracking ? '（' + o.tracking + '）' : '') : ''}
+            </p>
+          </div>
+          <div class="ops" style="display:flex;gap:10px;margin-top:16px;flex-wrap:wrap">
+            ${o.status === '待支付' ? '<button class="btn solid" data-a="pay">模拟支付</button><button class="btn danger" data-a="cancel">取消订单</button>' : ''}
+            ${o.status === '已支付' ? '<button class="btn line" data-a="ship">模拟发货</button>' : ''}
+            ${o.status === '已发货' ? '<button class="btn solid" data-a="confirm">确认收货</button>' : ''}
+            <a class="btn line sm" href="shop.html">再买点</a>
+          </div>
+        </div>`;
+
+      view.querySelectorAll('[data-a]').forEach((b) =>
+        b.addEventListener('click', () => {
+          const a = b.dataset.a;
+          if (a === 'pay') YaoStore.orders.pay(o.code);
+          else if (a === 'cancel') { if (confirm('确定取消这单吗？')) YaoStore.orders.cancel(o.code); else return; }
+          else if (a === 'ship') YaoStore.orders.ship(o.code);
+          else if (a === 'confirm') YaoStore.orders.confirm(o.code);
+          renderOrderDetail(o.code);
+          paintNav('orders');
+        }));
+    }
+
+    /* ---------------- 我的收藏 ---------------- */
+    function renderFavorites() {
+      const favSkus = YaoStore.fav.products();
+      const favPatterns = YaoStore.fav.patterns();
+      const prods = favSkus.map((sku) => window.SHOP_DATA.products.find((p) => p.sku === sku)).filter(Boolean);
+      const pats = favPatterns.map((id) => window.CRAFTS_DATA.findCraft(id)).filter(Boolean);
+
+      view.innerHTML = `
+        <div class="panel">
+          <h2><span class="num">01</span> 收藏的陶器（${prods.length}）</h2>
+          ${prods.length ? `
+            <div class="fav-grid">
+              ${prods.map((p) => `
+                <div style="position:relative">
+                  <a class="prod-card" href="product.html?sku=${encodeURIComponent(p.sku)}">
+                    <img class="prod-img" src="../assets/products/${p.sku}.webp" alt="${p.name}" onerror="this.style.visibility='hidden'" />
+                    <div class="prod-body">
+                      <div class="prod-name">${p.name}</div>
+                      <div class="prod-row"><span class="prod-price">¥${p.price}</span></div>
+                    </div>
+                  </a>
+                  <button class="btn danger sm" style="margin-top:8px" data-unfav="${p.sku}">♥ 取消收藏</button>
+                </div>`).join('')}
+            </div>` : '<p class="muted" style="padding:8px 0 4px">还没有收藏陶器。在商品详情页点「♡ 收藏」即可。</p>'}
+        </div>
+        <div class="panel">
+          <h2><span class="num">02</span> 收藏的工艺纹样（${pats.length}）</h2>
+          ${pats.length ? `
+            <div class="chip-row">
+              ${pats.map((c) => `
+                <a class="btn line sm" href="database.html#/${c.id}" style="text-decoration:none">
+                  <span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:${c.color};margin-right:6px"></span>${c.name}
+                </a>`).join('')}
+            </div>` : '<p class="muted" style="padding:8px 0 4px">还没有收藏纹样。在纹样库详情页点「♡ 收藏」即可。</p>'}
+        </div>`;
+
+      view.querySelectorAll('[data-unfav]').forEach((b) =>
+        b.addEventListener('click', () => {
+          YaoStore.fav.toggleProduct(b.dataset.unfav);
+          renderFavorites();
+          paintNav('favorites');
+        }));
+    }
+
+    /* ---------------- 我的定做 ---------------- */
+    function miniSVG(d) {
+      const shape = { bowl: 'M40 88 L160 88 Q152 154 100 158 Q48 154 40 88 Z', water: 'M28 100 L172 100 Q162 152 100 156 Q38 152 28 100 Z', urn: 'M62 96 Q56 168 68 184 L132 184 Q144 168 138 96 Z' }[d.shape] || 'M40 88 L160 88 Q152 154 100 158 Q48 154 40 88 Z';
+      return `
+        <svg viewBox="0 0 200 200">
+          <ellipse cx="100" cy="184" rx="62" ry="8" fill="rgba(90,60,30,.16)" />
+          <path d="${shape}" fill="${d.colorHex || '#b9a48c'}" />
+          <path d="${shape}" fill="rgba(255,255,255,.16)" />
+        </svg>`;
+    }
+
+    function renderDesigns() {
+      const list = YaoStore.designs.all();
+      view.innerHTML = `
+        <div class="panel">
+          <h2><span class="num">01</span> 我的定做方案（${list.length}）</h2>
+          ${list.length ? `
+            <div class="fav-grid">
+              ${list.map((d) => `
+                <div class="design-card">
+                  ${miniSVG(d)}
+                  <div class="nm">${d.name}</div>
+                  <div class="meta">${d.color} · ¥${d.price} · ${YaoStore.time(d.createdAt)}</div>
+                  <div class="ops">
+                    <button class="btn solid sm" data-cart="${d.id}">加购物袋</button>
+                    <button class="btn danger sm" data-del="${d.id}">删除</button>
+                  </div>
+                </div>`).join('')}
+            </div>` : '<p class="muted" style="padding:8px 0 4px">还没有定做方案。去 <a href="customize.html" style="color:#a9683a">定制器</a> 做一个吧。</p>'}
+        </div>`;
+
+      view.querySelectorAll('[data-cart]').forEach((b) =>
+        b.addEventListener('click', () => {
+          const d = YaoStore.designs.find(b.dataset.cart);
+          if (!d) return;
+          YaoStore.cart.add({
+            sku: 'CUSTOM-' + (d.shape || 'X').toUpperCase(),
+            name: '定做 ' + d.name,
+            price: d.price,
+            qty: 1,
+            spec: d.color + ' · ' + d.shapeName,
+            image: '',
+            custom: d
+          });
+          if (confirm('已放进购物袋，去结算吗？')) location.href = 'cart.html';
+        }));
+      view.querySelectorAll('[data-del]').forEach((b) =>
+        b.addEventListener('click', () => {
+          if (confirm('删除这个定做方案？')) {
+            YaoStore.designs.remove(b.dataset.del);
+            renderDesigns();
+            paintNav('designs');
+          }
+        }));
+    }
+
+    /* ---------------- 收货地址 ---------------- */
+    function renderAddresses() {
+      const list = YaoStore.addr.all();
+      view.innerHTML = `
+        <div class="panel">
+          <h2><span class="num">01</span> 收货地址（${list.length}）</h2>
+          <div id="addrList">
+            ${list.length ? list.map((a, i) => `
+              <div class="addr-card">
+                <div class="who">${a.name} · ${a.phone}
+                  ${a.isDefault ? '<span class="tag custom">默认</span>' : ''}
+                </div>
+                <div class="where">${a.city} ${a.detail}${a.note ? '<br/>备注：' + a.note : ''}</div>
+                <div class="ops">
+                  ${!a.isDefault ? '<button class="btn line sm" data-def="' + a.id + '">设为默认</button>' : ''}
+                  <button class="del" data-id="${a.id}">删除</button>
+                </div>
+              </div>`).join('') : '<p class="muted" style="padding:8px 0 4px">还没有地址。结算时填过一次会自动存进来，也可以现在添加。</p>'}
+          </div>
+          <button class="btn solid sm" id="addAddrBtn" style="margin-top:12px">＋ 添加地址</button>
+        </div>`;
+
+      view.querySelectorAll('[data-def]').forEach((b) =>
+        b.addEventListener('click', () => {
+          const a = YaoStore.addr.all().find((x) => x.id === b.dataset.def);
+          if (a) { YaoStore.addr.update(a.id, Object.assign({}, a, { isDefault: true })); renderAddresses(); paintNav('addresses'); }
+        }));
+      view.querySelectorAll('[data-id]').forEach((b) =>
+        b.addEventListener('click', () => {
+          if (confirm('删除这个地址？')) {
+            YaoStore.addr.remove(b.dataset.id);
+            renderAddresses();
+            paintNav('addresses');
+          }
+        }));
+      document.getElementById('addAddrBtn').addEventListener('click', () => {
+        const name = prompt('收货人：');
+        if (!name) return;
+        const phone = prompt('手机号：');
+        if (!phone) return;
+        const city = prompt('省市（如 山东省 济宁市）：');
+        if (!city) return;
+        const detail = prompt('详细地址：');
+        if (!detail) return;
+        YaoStore.addr.add({ name, phone, city, detail, note: '' });
+        renderAddresses();
+        paintNav('addresses');
+      });
+    }
+
+    /* ---------------- 路由 ---------------- */
+    function route() {
+      const h = decodeURIComponent(location.hash || '').replace(/^#/, '');
+      if (h.startsWith('order/')) {
+        paintNav('orders');
+        renderOrderDetail(h.slice(6));
+        return;
+      }
+      const tab = TABS.some((t) => t.id === h) ? h : 'home';
+      paintNav(tab);
+      if (tab === 'home') renderHome();
+      else if (tab === 'orders') renderOrders();
+      else if (tab === 'favorites') renderFavorites();
+      else if (tab === 'designs') renderDesigns();
+      else if (tab === 'addresses') renderAddresses();
+      /* 滚回顶部 */
+      document.querySelector('.page-main').scrollTop = 0;
+    }
+
+    window.addEventListener('hashchange', route);
+    route();
+  </script>
+<script src="../js/site-footer.js"></script>
+</body>
+</html>

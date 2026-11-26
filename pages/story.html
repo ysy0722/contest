@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>工艺故事 — 垚垚 · 泗水柘沟土陶</title>
+  <link rel="stylesheet" href="../css/style.css" />
+  <style>
+    body.subpage { overflow: auto; }
+    .story-main { max-width: 720px; margin: 0 auto; padding: 34px 22px 70px; }
+
+    /* ---------- 单篇 ---------- */
+    .st-head { padding-bottom: 22px; border-bottom: 1px solid rgba(163, 118, 61, 0.25); margin-bottom: 30px; }
+    .st-head .no { font-size: 12px; color: #c0a97e; letter-spacing: .14em; }
+    .st-head h1 { font-size: clamp(26px, 4vw, 38px); color: #4a3520; font-weight: 600; margin: 10px 0 6px; letter-spacing: .02em; }
+    .st-head .en { font-size: 12px; color: #a08e76; letter-spacing: .18em; }
+    .st-head .dt { display: inline-block; margin-top: 12px; font-size: 12px; color: #8a7355; background: rgba(217, 139, 76, .1); border: 1px solid rgba(217, 139, 76, .3); border-radius: 999px; padding: 3px 12px; }
+
+    .st-sec { margin-bottom: 30px; }
+    .st-sec h2 { font-size: 18px; color: #4a3520; margin: 0 0 10px; display: flex; align-items: center; gap: 10px; }
+    .st-sec h2::before { content: ''; width: 18px; height: 2px; background: #d98b4c; border-radius: 2px; flex: 0 0 auto; }
+    .st-sec p { font-size: 14.5px; line-height: 2.05; color: #5c4632; margin: 0; text-align: justify; }
+
+    .st-nav { display: flex; justify-content: space-between; gap: 12px; margin-top: 44px; padding-top: 20px; border-top: 1px dashed rgba(163, 118, 61, 0.3); }
+    .st-nav a { color: #a9683a; font-size: 13px; text-decoration: none; }
+    .st-nav a:hover { text-decoration: underline; }
+    .st-nav a.off { color: #c4b394; pointer-events: none; }
+
+    /* ---------- 目录 ---------- */
+    .st-lib-head { text-align: center; margin-bottom: 34px; }
+    .st-lib-head h1 { font-size: clamp(26px, 4vw, 36px); color: #4a3520; font-weight: 600; margin: 8px 0 10px; }
+    .st-lib-head p { font-size: 14px; color: #8a7355; line-height: 1.9; }
+    .st-list { display: flex; flex-direction: column; gap: 16px; }
+    .st-card {
+      display: block; text-decoration: none;
+      background: rgba(255, 252, 245, 0.92); border: 1.5px solid rgba(163, 118, 61, 0.28);
+      border-radius: 16px; padding: 20px 24px; transition: all .15s;
+    }
+    .st-card:hover { border-color: #d98b4c; box-shadow: 0 6px 18px rgba(217, 139, 76, .16); transform: translateY(-2px); }
+    .st-card .top { display: flex; align-items: baseline; gap: 12px; }
+    .st-card .ix { font-size: 20px; color: #d98b4c; font-weight: 700; }
+    .st-card h2 { font-size: 17px; color: #4a3520; font-weight: 600; margin: 0; }
+    .st-card .dt { margin-left: auto; font-size: 12px; color: #a08e76; white-space: nowrap; }
+    .st-card .en { font-size: 11px; color: #c0a97e; letter-spacing: .16em; margin-top: 4px; display: block; }
+    .st-card p { font-size: 13px; color: #7c6854; line-height: 1.85; margin: 10px 0 0; }
+    .st-card .go { display: inline-block; margin-top: 10px; font-size: 12.5px; color: #a9683a; }
+  </style>
+</head>
+<body class="subpage">
+  <div class="backdrop" aria-hidden="true"></div>
+
+  <header class="topbar">
+    <a class="back-link" href="../home.html">← 返回</a>
+    <div class="brand">
+      <span class="brand-dot"></span>
+      <span class="brand-name">工艺故事</span>
+      <span class="brand-sub">垚·陶 · 泗水柘沟土陶</span>
+    </div>
+    <div class="hint">手作背后的等待与失败</div>
+  </header>
+
+  <main class="story-main" id="storyMain"></main>
+
+  <script src="../js/data/stories-data.js"></script>
+  <script src="../js/site-footer.js"></script>
+  <script>
+    (function () {
+      var D = window.STORIES_DATA;
+      var slug = new URLSearchParams(location.search).get('slug');
+      var box = document.getElementById('storyMain');
+      var s = slug ? D.find(slug) : null;
+
+      if (s) {
+        /* ---------- 单篇文章 ---------- */
+        var idx = D.stories.indexOf(s);
+        var prev = D.stories[idx - 1], next = D.stories[idx + 1];
+        box.innerHTML =
+          '<article>' +
+            '<header class="st-head">' +
+              '<span class="no">STORY ' + s.index + ' / 0' + D.stories.length + '</span>' +
+              '<h1></h1><span class="en"></span><br><span class="dt">' + s.date + '</span>' +
+            '</header>' +
+            s.sections.map(function (sec) {
+              return '<section class="st-sec"><h2>' + sec.heading + '</h2><p>' + sec.body + '</p></section>';
+            }).join('') +
+            '<nav class="st-nav">' +
+              (prev ? '<a href="?slug=' + prev.slug + '">← ' + prev.title + '</a>' : '<a class="off">← 已经是第一篇</a>') +
+              '<a href="story.html">全部故事</a>' +
+              (next ? '<a href="?slug=' + next.slug + '">' + next.title + ' →</a>' : '<a class="off">已经是最后一篇 →</a>') +
+            '</nav>' +
+          '</article>';
+        box.querySelector('h1').textContent = s.title;
+        box.querySelector('.en').textContent = s.en;
+        document.title = s.title + ' — 工艺故事 · 垚垚';
+      } else {
+        /* ---------- 目录 ---------- */
+        box.innerHTML =
+          '<div class="st-lib-head">' +
+            '<span class="no" style="font-size:12px;color:#c0a97e;letter-spacing:.14em">STORIES</span>' +
+            '<h1>工艺故事</h1>' +
+            '<p>泥、窑、釉，还有那些试了四个月才成功的一条线。<br>这些小事很少被讲起，但器物上的每一处讲究都是从这儿来的。</p>' +
+          '</div>' +
+          '<div class="st-list">' +
+            D.stories.map(function (st) {
+              return '<a class="st-card" href="?slug=' + st.slug + '">' +
+                '<div class="top"><span class="ix">' + st.index + '</span><h2>' + st.title + '</h2><span class="dt">' + st.date + '</span></div>' +
+                '<span class="en">' + st.en + '</span>' +
+                '<p>' + st.excerpt + '</p>' +
+                '<span class="go">读这篇 →</span>' +
+              '</a>';
+            }).join('') +
+          '</div>';
+      }
+    })();
+  </script>
+</body>
+</html>

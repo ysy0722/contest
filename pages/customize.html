@@ -1,0 +1,479 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>定制器 — 垚垚 · 泗水柘沟土陶</title>
+  <link rel="stylesheet" href="../css/style.css" />
+  <link rel="stylesheet" href="../css/pages.css" />
+  <style>
+    .cu-layout { max-width: 1180px; margin: 0 auto; display: grid; grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr); gap: 26px; align-items: start; }
+    @media (max-width: 860px) { .cu-layout { grid-template-columns: 1fr; } }
+
+    /* 预览区：收窄居中，不再铺满整列 */
+    .preview-wrap { position: sticky; top: 10px; display: flex; flex-direction: column; align-items: center; }
+    .preview {
+      width: 100%; max-width: 480px;
+      background: radial-gradient(circle at 50% 30%, #fbf5e8, #f3e9d4);
+      border: 1.5px solid rgba(163, 118, 61, 0.28);
+      border-radius: 20px;
+      padding: 14px 14px 10px;
+    }
+    .preview svg { width: 100%; height: auto; display: block; filter: drop-shadow(0 26px 34px rgba(41, 40, 36, 0.14)); }
+    .preview-meta {
+      text-align: center; font-size: 12.5px; color: #a08e76; padding: 8px 0 2px;
+    }
+    /* 价格条：贴在预览卡片底部，视觉上成为一体 */
+    .price-line {
+      text-align: center; font-size: 24px; font-weight: 700; color: #c0392b;
+      padding: 10px 0 12px; margin: 8px 14px 14px;
+      border-top: 1px dashed rgba(163, 118, 61, 0.3);
+    }
+    .price-line small { font-size: 12px; color: #a08e76; font-weight: 400; display: block; margin-top: 2px; }
+
+    /* 步骤卡：覆盖 .panel 的全局 max-width / auto margin，避免在列内错位 */
+    .step-block.panel { max-width: none; margin: 0 0 14px; }
+    .step-block .st-title { display: flex; align-items: baseline; gap: 10px; font-size: 14px; color: #4a3520; font-weight: 600; margin: 0 0 12px; }
+    .step-block .st-title .no { font-size: 11px; color: #c0a97e; letter-spacing: .12em; }
+    .shape-grid { display: flex; gap: 10px; }
+    .shape-btn {
+      flex: 1; border: 1.5px solid rgba(163, 118, 61, 0.4); border-radius: 14px;
+      background: #fffdf7; cursor: pointer; padding: 10px 6px 8px; font-family: inherit;
+      transition: all .15s; text-align: center;
+    }
+    .shape-btn svg { width: 100%; height: 56px; display: block; }
+    .shape-btn .nm { font-size: 13px; color: #7c6854; display: block; margin-top: 4px; }
+    .shape-btn .pr { font-size: 11.5px; color: #a08e76; }
+    .shape-btn.on { border-color: #d98b4c; background: #fdf3dd; box-shadow: 0 4px 12px rgba(217, 139, 76, 0.2); }
+    .shape-btn.on .nm { color: #a9683a; font-weight: 600; }
+
+    .craft-grid { display: flex; flex-wrap: wrap; gap: 8px; }
+    .craft-btn {
+      border: 1.5px solid rgba(163, 118, 61, 0.4); border-radius: 20px; background: #fffdf7;
+      color: #7c6854; padding: 7px 16px; font-size: 13px; cursor: pointer; font-family: inherit;
+      display: inline-flex; align-items: center; gap: 8px; transition: all .15s;
+    }
+    .craft-btn .dot { width: 12px; height: 12px; border-radius: 50%; display: inline-block; }
+    .craft-btn.on { border-color: transparent; color: #fff8ec; font-weight: 600; }
+
+    .glaze-grid { display: flex; flex-wrap: wrap; gap: 10px; }
+    .glaze-btn {
+      display: inline-flex; flex-direction: column; align-items: center; gap: 5px;
+      background: none; border: 0; cursor: pointer; font-family: inherit; padding: 4px;
+    }
+    .glaze-btn .sw {
+      width: 40px; height: 40px; border-radius: 50%;
+      border: 3px solid transparent; box-shadow: 0 2px 8px rgba(90, 60, 30, 0.25);
+      transition: all .15s;
+    }
+    .glaze-btn .nm { font-size: 11.5px; color: #8a7355; }
+    .glaze-btn.on .sw { border-color: #d98b4c; transform: scale(1.1); }
+    .glaze-btn.on .nm { color: #a9683a; font-weight: 600; }
+
+    .slider { display: flex; align-items: center; gap: 14px; font-size: 12.5px; color: #8a7355; margin-bottom: 12px; }
+    .slider > b { min-width: 30px; font-weight: 600; color: #7c6854; }
+    .slider input[type="range"] { flex: 1; min-width: 0; accent-color: #d98b4c; }
+    .slider .val { min-width: 52px; text-align: right; color: #5c4632; font-weight: 600; white-space: nowrap; }
+
+    /* 操作条：毛玻璃卡片，把价格和按钮收成一组 */
+    .cu-acts {
+      display: flex; gap: 10px; flex-wrap: wrap; align-items: center;
+      margin-top: 16px; padding: 12px 16px;
+      background: rgba(255, 250, 240, 0.88);
+      -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+      border: 1px solid rgba(163, 118, 61, 0.28);
+      border-radius: 14px;
+      box-shadow: 0 8px 22px rgba(120, 80, 40, 0.12);
+    }
+    .cu-acts .grow { flex: 1; }
+    .price-chip { align-self: center; font-size: 16px; font-weight: 700; color: #c0392b; white-space: nowrap; }
+    .price-chip small { font-size: 11px; color: #a08e76; font-weight: 400; margin-left: 6px; }
+  </style>
+</head>
+<body class="subpage">
+  <div class="backdrop" aria-hidden="true"></div>
+
+  <header class="topbar">
+    <a class="back-link" href="../home.html">← 返回</a>
+    <div class="brand">
+      <span class="brand-dot"></span>
+      <span class="brand-name">定制器</span>
+      <span class="brand-sub">垚·陶 · 自己定做一件</span>
+    </div>
+    <div class="top-tools">
+      <a class="cart-link" href="cart.html">🧺 购物袋 <b class="cart-count">0</b></a>
+      <a class="cart-link" href="account.html#designs">我的定做</a>
+    </div>
+  </header>
+
+  <main class="page-main">
+    <div class="page-head">
+      <p class="eyebrow">CUSTOMIZE</p>
+      <h1>自己定做一件</h1>
+      <p>选器型、选工艺、选釉色，再调一调纹样的位置和大小。左边实时预览，存方案或直接放进购物袋——定做件 20–30 天做好发出。</p>
+    </div>
+
+    <div class="cu-layout">
+      <!-- 左：预览 -->
+      <div class="preview-wrap">
+        <div class="preview">
+          <svg id="pv" viewBox="0 0 200 220" role="img" aria-label="定制预览">
+            <defs>
+              <clipPath id="vesselClip"><path id="clipBody" d="" /></clipPath>
+              <pattern id="motifPat" width="32" height="32" patternUnits="userSpaceOnUse">
+                <path id="motifPath" d="" fill="none" stroke="rgba(41,40,36,.34)" stroke-width="1.6" stroke-linecap="round" />
+              </pattern>
+
+              <!-- 器身明暗：左右暗、偏上亮，让平的色块变成有弧度的器皿 -->
+              <linearGradient id="bodyShade" x1="0" y1="0" x2="1" y2="0">
+                <stop offset="0%" stop-color="rgba(30,25,20,.34)" />
+                <stop offset="14%" stop-color="rgba(255,255,255,.10)" />
+                <stop offset="26%" stop-color="rgba(255,255,255,.30)" />
+                <stop offset="46%" stop-color="rgba(255,255,255,.16)" />
+                <stop offset="70%" stop-color="rgba(30,25,20,.10)" />
+                <stop offset="92%" stop-color="rgba(30,25,20,.30)" />
+                <stop offset="100%" stop-color="rgba(30,25,20,.42)" />
+              </linearGradient>
+
+              <!-- 底部暗下去，器皿才有厚度 -->
+              <linearGradient id="bottomShade" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="rgba(30,25,20,0)" />
+                <stop offset="62%" stop-color="rgba(30,25,20,0)" />
+                <stop offset="100%" stop-color="rgba(30,25,20,.38)" />
+              </linearGradient>
+
+              <radialGradient id="floorShadow" cx="50%" cy="50%" r="50%">
+                <stop offset="0%" stop-color="rgba(41,40,36,.28)" />
+                <stop offset="70%" stop-color="rgba(41,40,36,.10)" />
+                <stop offset="100%" stop-color="rgba(41,40,36,0)" />
+              </radialGradient>
+
+              <!-- 高光：左上一片柔光，做出釉面反光 -->
+              <radialGradient id="spec" cx="50%" cy="50%" r="50%">
+                <stop offset="0%" stop-color="rgba(255,255,255,.55)" />
+                <stop offset="60%" stop-color="rgba(255,255,255,.16)" />
+                <stop offset="100%" stop-color="rgba(255,255,255,0)" />
+              </radialGradient>
+
+              <!-- 颗粒：陶土的粗糙感 -->
+              <filter id="grain">
+                <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="3" stitchTiles="stitch" />
+                <feColorMatrix type="saturate" values="0" />
+                <feComponentTransfer>
+                  <feFuncA type="linear" slope="0.42" />
+                </feComponentTransfer>
+              </filter>
+            </defs>
+
+            <!-- 落地投影 -->
+            <ellipse cx="100" cy="198" rx="62" ry="10" fill="url(#floorShadow)" />
+
+            <!-- 罐子：盖 -->
+            <g id="pvLid" visibility="hidden">
+              <ellipse id="lidTop" cx="100" cy="94" rx="46" ry="11" fill="#b9a48c" stroke="rgba(41,40,36,.22)" stroke-width="1" />
+              <circle id="lidKnob" cx="100" cy="80" r="8" fill="#b9a48c" stroke="rgba(41,40,36,.22)" stroke-width="1" />
+            </g>
+
+            <!-- 器身 -->
+            <path id="pvBody" d="" fill="#b9a48c" />
+
+            <!-- 纹样层 + 明暗层（都裁在器型里） -->
+            <g clip-path="url(#vesselClip)">
+              <rect x="0" y="0" width="200" height="220" fill="url(#motifPat)" />
+              <rect x="0" y="0" width="200" height="220" fill="url(#bodyShade)" />
+              <rect x="0" y="0" width="200" height="220" fill="url(#bottomShade)" />
+
+              <!-- 拉坯的横向轮纹，很淡，但有它才像手作的 -->
+              <g stroke="rgba(41,40,36,.24)" stroke-width="0.8" fill="none">
+                <path d="M0 96 Q100 100 200 96" />
+                <path d="M0 112 Q100 116 200 112" />
+                <path d="M0 128 Q100 132 200 128" />
+                <path d="M0 145 Q100 149 200 145" />
+                <path d="M0 162 Q100 166 200 162" />
+              </g>
+
+              <rect x="0" y="0" width="200" height="220" filter="url(#grain)" opacity="0.85" />
+            </g>
+
+            <!-- 釉面高光 -->
+            <g clip-path="url(#vesselClip)">
+              <ellipse cx="74" cy="118" rx="26" ry="56" fill="url(#spec)" />
+              <ellipse cx="74" cy="112" rx="7" ry="26" fill="rgba(255,255,255,.45)" />
+            </g>
+
+            <!-- 口沿 -->
+            <ellipse id="pvRim" cx="0" cy="0" rx="0" ry="0" fill="none" stroke="rgba(255,255,255,.5)" stroke-width="1.4" />
+            <path id="pvOutline" d="" fill="none" stroke="rgba(41,40,36,.24)" stroke-width="1" />
+          </svg>
+          <div class="preview-meta" id="pvMeta"></div>
+        </div>
+        <div class="price-line" id="priceLine"></div>
+      </div>
+
+      <!-- 右：四步 -->
+      <div>
+        <div class="panel step-block">
+          <p class="st-title"><span class="no">STEP 1</span> 选器型</p>
+          <div class="shape-grid" id="shapeGrid"></div>
+        </div>
+
+        <div class="panel step-block">
+          <p class="st-title"><span class="no">STEP 2</span> 选工艺</p>
+          <div class="craft-grid" id="craftGrid"></div>
+        </div>
+
+        <div class="panel step-block">
+          <p class="st-title"><span class="no">STEP 3</span> 选釉色</p>
+          <div class="glaze-grid" id="glazeGrid"></div>
+        </div>
+
+        <div class="panel step-block">
+          <p class="st-title"><span class="no">STEP 4</span> 调纹样</p>
+          <label class="slider"><b>大小</b><input type="range" id="sScale" min="0.5" max="1.8" step="0.05" value="1" /><span class="val" id="vScale">1.00×</span></label>
+          <label class="slider"><b>位置</b><input type="range" id="sOffset" min="-30" max="30" step="1" value="0" /><span class="val" id="vOffset">0</span></label>
+          <p class="hint-line" style="margin:6px 0 0">纹样会随泥在窑里流动，成品和预览一定有差别——这正是手作的意思。</p>
+        </div>
+
+        <div class="cu-acts">
+          <span class="price-chip" id="actPrice"></span>
+          <span class="grow"></span>
+          <button class="btn line sm" id="resetBtn">重置</button>
+          <button class="btn line" id="saveBtn">存到我的定做</button>
+          <button class="btn solid" id="addCartBtn">放进购物袋</button>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script src="../js/data/products-data.js"></script>
+  <script src="../js/data/crafts-data.js"></script>
+  <script src="../js/store.js"></script>
+  <script src="../js/ai.js"></script>
+  <script type="module">
+    import { mountWidget } from '../js/yaoyao-pet.js';
+    mountWidget({ corner: 'bottom-left' });   /* 右侧是表单，小垚垚出生在左下角 */
+    YaoStore.refreshBadges();
+
+    /* ---------- 数据（移植自 pp-main CustomizeView.vue） ---------- */
+    const SHAPES = [
+      { id: 'bowl',  name: '食盆',   base: 198, body: 'M40 88 L160 88 Q152 154 100 158 Q48 154 40 88 Z', rim: { cx: 100, cy: 88, rx: 60, ry: 11 } },
+      { id: 'water', name: '水碗',   base: 178, body: 'M28 100 L172 100 Q162 152 100 156 Q38 152 28 100 Z', rim: { cx: 100, cy: 100, rx: 72, ry: 12 } },
+      { id: 'urn',   name: '纪念罐', base: 428, body: 'M62 96 Q56 168 68 184 L132 184 Q144 168 138 96 Z', rim: { cx: 100, cy: 96, rx: 46, ry: 11 }, lid: true }
+    ];
+    const GLAZES = [
+      { id: '绞胎本色', hex: '#b9a48c' },
+      { id: '五色陶土', hex: '#b08a76' },
+      { id: '窑变暮山', hex: '#7c7f74' },
+      { id: '柘红素陶', hex: '#9d5f45' },
+      { id: '月白',     hex: '#e2ddd2' },
+      { id: '无釉素陶', hex: '#c6b49c' }
+    ];
+    const MOTIFS = {
+      jiaotai: { d: 'M0 18 Q8 6 16 18 Q24 30 32 18', stroke: true, width: 1.6 },
+      wuse:    { d: 'M7 0 V32 M21 0 V32', stroke: true, width: 7 },
+      yaobian: { d: 'M9 9 m-6 0 a6 6 0 1 0 12 0 a6 6 0 1 0 -12 0 M23 22 m-4.5 0 a4.5 4.5 0 1 0 9 0 a4.5 4.5 0 1 0 -9 0', stroke: false },
+      zhehong: { d: 'M7 7 m-1.6 0 a1.6 1.6 0 1 0 3.2 0 a1.6 1.6 0 1 0 3.2 0 M21 15 m-1.6 0 a1.6 1.6 0 1 0 3.2 0 a1.6 1.6 0 1 0 3.2 0 M12 25 m-1.6 0 a1.6 1.6 0 1 0 3.2 0 a1.6 1.6 0 1 0 3.2 0', stroke: false },
+      kehua:   { d: 'M2 10 H15 M17 22 H31', stroke: true, width: 1.2 },
+      sutao:   { d: 'M6 6 m-1.2 0 a1.2 1.2 0 1 0 2.4 0 a1.2 1.2 0 1 0 2.4 0 M22 18 m-1.2 0 a1.2 1.2 0 1 0 2.4 0 a1.2 1.2 0 1 0 2.4 0', stroke: false }
+    };
+    const CRAFT_FEE = { jiaotai: 60, wuse: 40, yaobian: 80, zhehong: 30, kehua: 50, sutao: 20 };
+
+    /* ---------- 状态 ---------- */
+    let shapeId = 'bowl';
+    let craftId = 'jiaotai';
+    let glazeId = '绞胎本色';
+    let scale = 1;
+    let offsetY = 0;
+
+    const shape = () => SHAPES.find((s) => s.id === shapeId);
+    const craft = () => window.CRAFTS_DATA.findCraft(craftId);
+    const glaze = () => GLAZES.find((g) => g.id === glazeId);
+    const motif = () => MOTIFS[craftId] || MOTIFS.jiaotai;
+    const price = () => shape().base + (CRAFT_FEE[craftId] || 0);
+
+    /* ---------- 预览（渲染逻辑照搬 pp-main CustomizeView.vue） ---------- */
+    function paint() {
+      const s = shape(), g = glaze(), m = motif();
+      const $ = (id) => document.getElementById(id);
+
+      /* 器身轮廓：裁剪路径 + 底色 + 外描边共用同一个 path */
+      $('clipBody').setAttribute('d', s.body);
+      $('pvBody').setAttribute('d', s.body);
+      $('pvBody').setAttribute('fill', g.hex);
+      $('pvOutline').setAttribute('d', s.body);
+
+      /* 口沿 */
+      const rim = $('pvRim');
+      rim.setAttribute('cx', s.rim.cx);
+      rim.setAttribute('cy', s.rim.cy);
+      rim.setAttribute('rx', s.rim.rx);
+      rim.setAttribute('ry', s.rim.ry);
+
+      /* 罐盖：跟釉色同色 */
+      $('pvLid').setAttribute('visibility', s.lid ? 'visible' : 'hidden');
+      if (s.lid) {
+        const top = $('lidTop'), knob = $('lidKnob');
+        top.setAttribute('cx', s.rim.cx);
+        top.setAttribute('cy', s.rim.cy - 2);
+        top.setAttribute('rx', s.rim.rx);
+        top.setAttribute('ry', s.rim.ry);
+        top.setAttribute('fill', g.hex);
+        knob.setAttribute('cx', s.rim.cx);
+        knob.setAttribute('cy', s.rim.cy - 16);
+        knob.setAttribute('fill', g.hex);
+      }
+
+      /* 纹样母题：描边类用深色线，填色类用深色点 */
+      const mp = $('motifPath');
+      mp.setAttribute('d', m.d);
+      if (m.stroke) {
+        mp.setAttribute('stroke', 'rgba(41,40,36,.34)');
+        mp.setAttribute('stroke-width', m.width || 1.2);
+        mp.setAttribute('fill', 'none');
+      } else {
+        mp.setAttribute('stroke', 'none');
+        mp.setAttribute('fill', 'rgba(41,40,36,.30)');
+      }
+
+      /* 纹样大小与位置：作用在 patternTransform 上，和原版一致 */
+      $('motifPat').setAttribute(
+        'patternTransform',
+        'translate(0 ' + offsetY + ') scale(' + scale + ')'
+      );
+
+      const pv = $('pv');
+      pv.setAttribute('aria-label', s.name + ' · ' + craft().name + ' · ' + glazeId);
+      $('pvMeta').textContent = s.name + ' · ' + craft().name + ' · ' + glazeId;
+      $('priceLine').innerHTML = '¥' + price() + '<small>含工艺费 ¥' + (CRAFT_FEE[craftId] || 0) + '，定做周期 20–30 天</small>';
+      $('actPrice').innerHTML = '¥' + price() + '<small>含工艺</small>';
+    }
+
+    /* ---------- 步骤 1：器型 ---------- */
+    const shapeGrid = document.getElementById('shapeGrid');
+    SHAPES.forEach((s) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'shape-btn' + (s.id === shapeId ? ' on' : '');
+      b.dataset.id = s.id;
+      b.innerHTML = `
+        <svg viewBox="0 0 200 200">
+          <path d="${s.body}" fill="#d8c9ae" />
+          <ellipse cx="${s.rim.cx}" cy="${s.rim.cy}" rx="${s.rim.rx}" ry="${s.rim.ry}"
+                   fill="rgba(90,70,40,.25)" stroke="rgba(90,70,40,.4)" stroke-width="2" />
+          ${s.lid ? '<circle cx="100" cy="84" r="7" fill="#b09a72" />' : ''}
+        </svg>
+        <span class="nm">${s.name}</span>
+        <span class="pr">¥${s.base}</span>`;
+      b.addEventListener('click', () => {
+        shapeId = s.id;
+        shapeGrid.querySelectorAll('.shape-btn').forEach((x) => x.classList.toggle('on', x.dataset.id === s.id));
+        paint();
+      });
+      shapeGrid.appendChild(b);
+    });
+
+    /* ---------- 步骤 2：工艺 ---------- */
+    const craftGrid = document.getElementById('craftGrid');
+    window.CRAFTS_DATA.forEach((c) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'craft-btn' + (c.id === craftId ? ' on' : '');
+      b.dataset.id = c.id;
+      b.innerHTML = `<span class="dot" style="background:${c.color}"></span>${c.name} <span style="font-size:11px;opacity:.7">+¥${CRAFT_FEE[c.id]}</span>`;
+      b.addEventListener('click', () => {
+        craftId = c.id;
+        craftGrid.querySelectorAll('.craft-btn').forEach((x) => {
+          const on = x.dataset.id === c.id;
+          x.classList.toggle('on', on);
+          x.style.background = on ? c.color : '';
+        });
+        paint();
+      });
+      if (c.id === craftId) b.style.background = c.color;
+      craftGrid.appendChild(b);
+    });
+
+    /* ---------- 步骤 3：釉色 ---------- */
+    const glazeGrid = document.getElementById('glazeGrid');
+    GLAZES.forEach((g) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'glaze-btn' + (g.id === glazeId ? ' on' : '');
+      b.dataset.id = g.id;
+      b.innerHTML = `<span class="sw" style="background:${g.hex}"></span><span class="nm">${g.id}</span>`;
+      b.addEventListener('click', () => {
+        glazeId = g.id;
+        glazeGrid.querySelectorAll('.glaze-btn').forEach((x) => x.classList.toggle('on', x.dataset.id === g.id));
+        paint();
+      });
+      glazeGrid.appendChild(b);
+    });
+
+    /* ---------- 步骤 4：滑杆 ---------- */
+    const sScale = document.getElementById('sScale');
+    const sOffset = document.getElementById('sOffset');
+    sScale.addEventListener('input', () => {
+      scale = Number(sScale.value);
+      document.getElementById('vScale').textContent = scale.toFixed(2) + '×';
+      paint();
+    });
+    sOffset.addEventListener('input', () => {
+      offsetY = Number(sOffset.value);
+      document.getElementById('vOffset').textContent = offsetY;
+      paint();
+    });
+
+    /* ---------- 配置快照 ---------- */
+    function config() {
+      return {
+        name: shape().name + ' · ' + craft().name,
+        shape: shapeId,
+        shapeName: shape().name,
+        craftId: craftId,
+        craftName: craft().name,
+        color: glazeId,
+        colorHex: glaze().hex,
+        scale: scale,
+        offsetY: offsetY,
+        price: price(),
+        version: 1
+      };
+    }
+
+    document.getElementById('saveBtn').addEventListener('click', () => {
+      YaoStore.designs.save(config());
+      alert('方案已存到「个人中心 → 我的定做」。');
+    });
+    document.getElementById('addCartBtn').addEventListener('click', () => {
+      YaoStore.cart.add({
+        sku: 'CUSTOM-' + shapeId.toUpperCase(),
+        name: '定做 ' + shape().name + ' · ' + craft().name,
+        price: price(),
+        qty: 1,
+        spec: glazeId + ' · ' + shape().name,
+        image: '',
+        custom: config()
+      });
+      if (confirm('定做已放进购物袋，去结算吗？')) location.href = 'cart.html';
+    });
+    document.getElementById('resetBtn').addEventListener('click', () => {
+      shapeId = 'bowl'; craftId = 'jiaotai'; glazeId = '绞胎本色';
+      scale = 1; offsetY = 0;
+      sScale.value = 1; sOffset.value = 0;
+      document.getElementById('vScale').textContent = '1.00×';
+      document.getElementById('vOffset').textContent = '0';
+      shapeGrid.querySelectorAll('.shape-btn').forEach((x) => x.classList.toggle('on', x.dataset.id === 'bowl'));
+      craftGrid.querySelectorAll('.craft-btn').forEach((x) => {
+        const on = x.dataset.id === 'jiaotai';
+        x.classList.toggle('on', on);
+        x.style.background = on ? window.CRAFTS_DATA.findCraft('jiaotai').color : '';
+      });
+      glazeGrid.querySelectorAll('.glaze-btn').forEach((x) => x.classList.toggle('on', x.dataset.id === '绞胎本色'));
+      paint();
+    });
+
+    paint();
+  </script>
+<script src="../js/site-footer.js"></script>
+</body>
+</html>

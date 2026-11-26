@@ -1,0 +1,143 @@
+/* ============================================================
+   theme-apricot.css — 杏陶水彩主题覆盖层（必须最后加载）
+   全站底色加深 + 内容区对齐垚·陶原版杂志排版
+   （纸面色系、宋体大标题、章首色带、去白卡编辑排版）
+   覆盖对象：base.css 的背景/顶栏、stage.css 的轨道卡、magazine.css 的章节
+   ============================================================ */
+
+/* 全站背景：杏陶水彩纸面（assets/bg/bg-apricot.jpg，1536×1024，112KB） */
+:root {
+  --bg-img: url("../assets/bg/bg-apricot.jpg");
+}
+
+.backdrop {
+  background-color: #ecd9c4;
+  background-image: var(--bg-img);
+  background-size: cover;
+  background-position: center;
+}
+
+/* ---------- 首屏轨道 ---------- */
+/* 隐形圈圈：贴着轨道的一圈虚线椭圆，若有若无 */
+.orbit-path {
+  border: 1.5px dashed rgba(58, 42, 26, 0.16);
+  background: none;
+  box-shadow: none;
+}
+/* 轨道卡：暖白纸面（与杏陶水彩背景同系但更亮），状态不跳变 */
+.card {
+  background: linear-gradient(168deg, #fdf9f0 0%, #f7f0e2 100%);
+  border: 1px solid rgba(58, 42, 26, 0.14);
+  border-radius: 14px;
+  box-shadow: 0 14px 32px rgba(84, 48, 16, 0.13), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+}
+.card::before {
+  content: '';
+  position: absolute; top: 0; left: 16px; right: 16px; height: 2px;
+  background: linear-gradient(90deg, transparent, rgba(162, 53, 24, 0.28), transparent);
+}
+/* 悬停 / 聚焦：只轻微上浮加深阴影，不改变描边和颜色 */
+.card:hover,
+.card:focus-visible {
+  border-color: rgba(58, 42, 26, 0.14);
+  box-shadow: 0 20px 40px rgba(84, 48, 16, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+}
+.card::after { display: none; }   /* 去掉悬停时突然出现的内嵌细环 */
+.card-title { color: #241b12; }
+.card-desc { color: #6b543c; }
+
+/* ---------- 章节：杏陶水彩背景 + 章首色带 ---------- */
+.hb-ch {
+  position: relative;
+  border-top: 0;
+  padding: 96px 0 88px;
+  background-color: #ecd9c4;
+  background-image: var(--bg-img);
+  background-size: cover;
+  background-position: center;
+  background-attachment: fixed;   /* 全页共用同一张图，滚动时底纹连续不跳变 */
+}
+.hb-ch::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: clamp(20px, 5vw, 104px);
+  width: 56px;
+  height: 3px;
+  background: #a23518;
+}
+.hb-shell { max-width: 1440px; padding: 0 clamp(20px, 5vw, 104px); }
+
+/* ---------- 排版：深墨字 + 华文中宋大标题（更大更有气势） ---------- */
+.hb-num { font-size: 13px; color: #a23518; font-weight: 600; letter-spacing: .22em; }
+.hb-eyebrow { color: #8d7458; font-weight: 600; }
+.hb-ch h2 {
+  font-family: 'Playfair Display', 'STZhongsong', '华文中宋', 'Songti SC', 'STSong', 'SimSun', 'Noto Serif SC', serif;
+  font-weight: 700;
+  font-size: clamp(34px, 4.4vw, 58px);
+  color: #241b12;
+  letter-spacing: .05em;
+  margin: 18px 0 14px;
+}
+.hb-head { margin-bottom: 48px; }
+/* 引言文字换华文楷体，更像手记 */
+.hb-head p, .hb-lead {
+  font-family: 'STKaiti', '华文楷体', 'KaiTi', 'Kaiti SC', serif;
+  color: #6b543c; font-size: 17.5px; line-height: 1.95; max-width: 46ch;
+}
+.hb-more { color: #241b12; border-bottom-color: rgba(36, 27, 18, 0.4); font-size: 14.5px; }
+.hb-more:hover { color: #a23518; }
+.hb-note { color: #8d7458; font-size: 13.5px; }
+.hb-steps .no { color: #a23518; }
+.hb-steps h3 {
+  font-family: 'STZhongsong', '华文中宋', 'Songti SC', serif;
+  font-size: 21px; color: #241b12;
+}
+.hb-steps p { color: #6b543c; font-size: 14px; line-height: 1.9; }
+.hb-small { color: #8d7458; font-size: 13.5px; }
+.hb-micro { color: #8d7458; }
+.hb-micro { font-size: 11.5px; }
+
+/* ---------- 商品卡：去白卡，直接排在纸面上 ---------- */
+.hb-issue-grid .hb-item { background: transparent; border: 0; border-radius: 0; }
+.hb-issue-grid .hb-item:hover { transform: translateY(-4px); box-shadow: none; }
+.hb-item img { border-radius: 4px; }
+.hb-item .row { padding: 13px 2px 2px; }
+.hb-item .name { color: #241b12; font-size: 15.5px; }
+.hb-item .price { color: #a23518; font-size: 14px; }
+.hb-item .meta { padding: 0 2px 12px; color: #6b543c; font-size: 12.5px; }
+
+/* ---------- 定制三格：细线框代替白卡 ---------- */
+.hb-cell {
+  background: transparent;
+  border: 1px solid rgba(36, 27, 18, 0.3);
+  border-radius: 4px;
+}
+/* 三格改为商品图：圆角方图，悬停轻放大 */
+.hb-cell-img {
+  width: 128px; height: 128px; margin: 0 auto 14px;
+  display: block; object-fit: cover; border-radius: 10px;
+  border: 1px solid rgba(36, 27, 18, 0.18);
+  box-shadow: 0 10px 24px rgba(84, 48, 16, 0.16);
+  transition: transform .2s ease;
+}
+.hb-cell:hover .hb-cell-img { transform: scale(1.05) rotate(-1deg); }
+.hb-cell p { color: #241b12; }
+.hb-cell-art { background: linear-gradient(145deg, #c06a44, #7d2612); }
+
+/* ---------- 按钮：墨色实心 + 细线幽灵 ---------- */
+.hb-btn.solid { background: #241b12; color: #e7c491; font-size: 15px; }
+.hb-btn.text { color: #241b12; border-color: rgba(36, 27, 18, 0.4); font-size: 15px; }
+.hb-btn.text:hover { background: rgba(36, 27, 18, 0.08); }
+
+/* ---------- 跑马灯 / 认识垚垚 / 页脚 ---------- */
+.hb-marquee { border-block-color: rgba(36, 27, 18, 0.25); }
+.hb-marquee-track { color: #8d7458; }
+.hb-ring { border-color: #e7c491; }
+.hb-foot {
+  background-color: #e5d0b8;
+  background-image: var(--bg-img);
+  background-size: cover;
+  background-position: center;
+  color: #5c452e; padding: 30px 0 40px; font-size: 12.5px; letter-spacing: .08em;
+}
