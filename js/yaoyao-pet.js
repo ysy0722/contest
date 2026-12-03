@@ -166,6 +166,8 @@ function actUrl(name) {
 /* 通用播放器：oneShot 播完自动回循环 */
 function createPlayer(video) {
   let loopName = LOOP_IDLE;
+  let errCount = 0;
+  let errSrc = '';
   function play(name, oneShot) {
     if (!oneShot) {
       loopName = name || LOOP_IDLE;
@@ -175,7 +177,14 @@ function createPlayer(video) {
       video.loop = false;
       video.onended = () => play(loopName);
     }
-    video.onerror = () => play(loopName);
+    video.onerror = () => {
+      // 同一个视频连续 3 次播失败（缺失/损坏）：停下来，别死循环重试
+      const src = video.currentSrc || actUrl(name);
+      if (src === errSrc) errCount += 1;
+      else { errSrc = src; errCount = 1; }
+      if (errCount >= 3) { video.onerror = null; return; }
+      play(loopName);
+    };
     video.src = actUrl(name);
     const p = video.play();
     if (p && p.catch) p.catch(() => {});
@@ -581,7 +590,7 @@ function mountWidget(opts = {}) {
   );
   setInterval(() => {
     if (W.dragging || !video.loop || formEl.dataset.busy) return;
-    const now = Date.now();
+    const now = performance.now();
     if (now - lastUserAct > 42000) {
       say(pick(LINES), 3400);
       lastUserAct = now - 22000;   // 说话后缩短下一次动作的等待
