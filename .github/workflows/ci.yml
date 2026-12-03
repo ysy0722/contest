@@ -1,0 +1,38 @@
+name: CI
+
+# 每次推到 main、或向 main 提 PR 时自动跑：
+# Node 18 和 20 各跑一遍测试，再做一次无 Key 的冒烟检查。
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        node-version: [18, 20]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Use Node.js ${{ matrix.node-version }}
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node-version }}
+      - name: Run tests
+        run: npm test
+      - name: Smoke test (no DeepSeek key)
+        run: |
+          PORT=5174 node server.js > /tmp/server.log 2>&1 &
+          SRV_PID=$!
+          trap 'kill $SRV_PID 2>/dev/null || true' EXIT
+          for i in $(seq 1 20); do
+            if curl -fsS http://localhost:5174/ > /dev/null 2>&1; then break; fi
+            sleep 0.5
+          done
+          curl -fsS http://localhost:5174/ | grep -qi 'html'
+          test "$(curl -s -o /dev/null -w '%{http_code}' http://localhost:5174/home.html)" = "200"
+          test "$(curl -s -o /dev/null -w '%{http_code}' http://localhost:5174/does-not-exist.html)" = "404"
+          # 没配 DEEPSEEK_API_KEY 时，智能体接口应返回 503 并降级，而不是报错崩掉
+          test "$(curl -s -o /dev/null -w '%{http_code}' http://localhost:5174/api/health)" = "503"
