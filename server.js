@@ -161,7 +161,14 @@ function noKey(res) {
 /* ---------------- 服务 ---------------- */
 const server = http.createServer((req, res) => {
   const fullUrl = req.url || '/';
-  const urlPath = decodeURIComponent(fullUrl.split('?')[0]);
+  let urlPath;
+  try {
+    urlPath = decodeURIComponent(fullUrl.split('?')[0]);
+  } catch {
+    // 畸形地址（如 /%zz）解码失败：回 400，别让进程直接挂掉
+    res.writeHead(400, { 'Content-Type': 'text/plain; charset=utf-8' });
+    return res.end('400 Bad Request');
+  }
 
   if (urlPath.startsWith('/api/')) {
     if (!hasKey()) return noKey(res);
@@ -187,9 +194,15 @@ const server = http.createServer((req, res) => {
     return res.end('Forbidden');
   }
 
-  // .env / agent 目录不对外
+  // 白名单：只放行网页和公开资源，其他一律 404
+  // （.env、server.js、package.json、agent/、test/ 等都不对外）
   const rel = path.relative(ROOT, filePath).replace(/\\/g, '/');
-  if (rel === '.env' || rel.startsWith('agent/')) {
+  const topDir = rel.split('/')[0];
+  const ext = path.extname(filePath).toLowerCase();
+  const allowedExt = ['.html', '.css', '.js', '.json', '.svg', '.png', '.jpg', '.jpeg', '.webp', '.gif', '.glb', '.ico', '.webm', '.mp4'];
+  const allowedDir = topDir === 'css' || topDir === 'js' || topDir === 'pages' || topDir === 'assets';
+  const allowedRootHtml = !rel.includes('/') && ext === '.html';
+  if ((!allowedDir && !allowedRootHtml) || !allowedExt.includes(ext)) {
     res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' });
     return res.end('404 Not Found');
   }
