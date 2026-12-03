@@ -63,7 +63,7 @@ if (whoMe && currentUser) {
 const logoutBtn = document.getElementById('logoutBtn');
 if (logoutBtn) {
   logoutBtn.addEventListener('click', () => {
-    try { sessionStorage.removeItem('yaoyao_user'); } catch (e) { /* 忽略 */ }
+    try { sessionStorage.removeItem('yaoyao_user'); localStorage.removeItem('yaoyao_user'); } catch (e) { /* 忽略 */ }
     location.href = 'index.html';
   });
 }
