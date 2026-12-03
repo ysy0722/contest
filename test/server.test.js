@@ -125,6 +125,25 @@ test('密钥文件不对外：GET /.env 返回 404', async () => {
   assert.equal(res.status, 404);
 });
 
+test('畸形地址不崩服务：GET /%zz 返回 400，之后 / 仍能正常访问', async () => {
+  const bad = await request('/%zz');
+  assert.equal(bad.status, 400);
+  const ok = await request('/');
+  assert.equal(ok.status, 200);
+});
+
+test('服务端代码不对外：GET /server.js 和 /package.json 返回 404', async () => {
+  assert.equal((await request('/server.js')).status, 404);
+  assert.equal((await request('/package.json')).status, 404);
+  assert.equal((await request('/test/server.test.js')).status, 404);
+});
+
+test('桌宠视频按 video/webm 下发（MIME 回归）', async () => {
+  const res = await request('/assets/pet/' + encodeURIComponent('挥手欢迎') + '.webm');
+  assert.equal(res.status, 200);
+  assert.match(res.headers['content-type'], /video\/webm/);
+});
+
 test('无 Key 时 GET /api/health 返回 503（降级，不崩）', async () => {
   const res = await request('/api/health');
   assert.equal(res.status, 503);
