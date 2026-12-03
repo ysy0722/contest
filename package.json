@@ -4,7 +4,8 @@
   "private": true,
   "description": "垚垚 · 泗水柘沟土陶 — 登录书页 + 3D 形象环绕主页 + 纹样数据库 + DeepSeek 对话",
   "scripts": {
-    "start": "node server.js --open"
+    "start": "node server.js --open",
+    "test": "node --test"
   },
   "engines": {
     "node": ">=18"
